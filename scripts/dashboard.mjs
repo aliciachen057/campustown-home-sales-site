@@ -9,6 +9,7 @@ import {
   summarizeByGroup
 } from "./data_processing.mjs";
 import { initializeInteractiveQuestions } from "./interactive_dashboard.mjs";
+import { initializeExploreDashboard } from "./explore_dashboard.mjs";
 
 const dataUrl = "data/college_town_home_sales.csv";
 const wholeDollar = new Intl.NumberFormat("en-US", {
@@ -629,6 +630,7 @@ fetch(dataUrl)
     renderQ5(data.questions.q5);
     renderQ6(data.questions.q6);
     initializeInteractiveQuestions(data);
+    initializeExploreDashboard(data);
     let resizeTimer;
     window.addEventListener("resize", () => {
       window.clearTimeout(resizeTimer);
@@ -645,4 +647,10 @@ fetch(dataUrl)
     const status = document.querySelector("#status");
     status.className = "status error";
     status.textContent = `Unable to load the sale data: ${error.message}`;
+    const exploreStatus = document.querySelector("#explore-status");
+    if (exploreStatus) {
+      exploreStatus.className = "status error";
+      exploreStatus.textContent = `Unable to load Explore data: ${error.message}`;
+      document.querySelector("#explore").setAttribute("aria-busy", "false");
+    }
   });
