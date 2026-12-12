@@ -15,6 +15,7 @@ import {
   summarizeExploreCityResults
 } from "./data_processing.mjs";
 import {
+  clearExploreFilter,
   parseExploreComparisonUrlState,
   parseExploreUrlState,
   serializeExploreComparisonState,
@@ -57,6 +58,50 @@ function defaultFilters(bounds) {
     fireplace: "any"
   };
 }
+
+test("active-filter removal resets only the requested control and restores range bounds", () => {
+  const data = prepareDataset([row()]);
+  const bounds = getExploreBounds(data.validPriceRows);
+  const filters = {
+    ...defaultFilters(bounds),
+    campus: "Campus A",
+    city: "Alpha, AA",
+    year: 2025,
+    bedrooms: 2,
+    minimumPrice: 20000,
+    maximumPrice: 30000,
+    minimumDistance: 0.5,
+    maximumDistance: 2,
+    minimumLivingArea: 250,
+    maximumLivingArea: 750,
+    garage: "unknown"
+  };
+
+  assert.deepEqual(clearExploreFilter(filters, "city", bounds), {
+    ...filters,
+    city: ""
+  });
+  assert.deepEqual(clearExploreFilter(filters, "price", bounds), {
+    ...filters,
+    minimumPrice: MIN_VALID_SALE_PRICE,
+    maximumPrice: MAX_VALID_SALE_PRICE
+  });
+  assert.deepEqual(clearExploreFilter(filters, "distance", bounds), {
+    ...filters,
+    minimumDistance: bounds.distance.minimum,
+    maximumDistance: bounds.distance.maximum
+  });
+  assert.deepEqual(clearExploreFilter(filters, "livingArea", bounds), {
+    ...filters,
+    minimumLivingArea: bounds.livingArea.minimum,
+    maximumLivingArea: bounds.livingArea.maximum
+  });
+  assert.deepEqual(clearExploreFilter(filters, "garage", bounds), {
+    ...filters,
+    garage: "any"
+  });
+  assert.throws(() => clearExploreFilter(filters, "unsupported", bounds), RangeError);
+});
 
 test("default Explore filters include all 35,371 valid-price sales", async () => {
   const csv = await readFile(

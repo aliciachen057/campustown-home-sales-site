@@ -17,6 +17,10 @@ const monthNames = Array.from({ length: 12 }, (_, index) =>
   new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" })
     .format(new Date(Date.UTC(2024, index, 1)))
 );
+const monthAbbreviations = Array.from({ length: 12 }, (_, index) =>
+  new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" })
+    .format(new Date(Date.UTC(2024, index, 1)))
+);
 const numberFormat = new Intl.NumberFormat("en-US");
 const decimalFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1
@@ -62,6 +66,10 @@ function svgElement(name, attributes = {}, text = null) {
 
 function addTitle(element, text) {
   element.append(svgElement("title", {}, text));
+  element.setAttribute("role", "img");
+  element.setAttribute("tabindex", "0");
+  element.setAttribute("focusable", "true");
+  element.setAttribute("aria-label", text);
 }
 
 function chartWidth(containerId) {
@@ -72,7 +80,7 @@ function renderSvg(containerId, width, height, label, content) {
   const svg = svgElement("svg", {
     class: "analysis-chart interactive-chart",
     viewBox: `0 0 ${width} ${height}`,
-    role: "img",
+    role: "group",
     "aria-label": label
   });
   svg.append(svgElement("title", {}, label));
@@ -298,10 +306,12 @@ function renderQ9Chart(result) {
           y: labelY,
           "text-anchor": rotate ? (alignRight ? "end" : "start") : "middle",
           transform: rotate
-            ? `rotate(55 ${monthX + slot / 2} ${labelY})`
+            ? `rotate(90 ${monthX + slot / 2} ${labelY})`
             : "",
           class: "axis-label"
-        }, monthNames[month.month - 1]));
+        }, width < 700
+          ? monthAbbreviations[month.month - 1]
+          : monthNames[month.month - 1]));
       });
     });
 }
@@ -392,7 +402,7 @@ function renderQ10Chart(result) {
       svg.append(medianLine);
       const labelX = Math.min(Math.max(medianX + 6, left + 4), width - right - 110);
       const medianLabel = svgElement("text", {
-        x: labelX, y: top + 14, class: "answer-label"
+        x: labelX, y: top - 8, class: "answer-label"
       }, `Median ${decimalFormat.format(result.medianDistance)} mi`);
       winners.push(medianLabel);
       winners.forEach((label) => svg.append(label));
