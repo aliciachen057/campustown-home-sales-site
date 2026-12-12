@@ -36,6 +36,10 @@ Inter and Playfair Display variable fonts are stored locally under
 does not depend on Google Fonts being reachable. System and serif fallbacks
 remain defined in the site styles.
 
+`theme.js` applies the saved light/dark choice before the page is painted. If
+there is no saved choice, it follows the system color preference. Theme changes
+do not change dashboard selections or share URLs.
+
 Market comparisons apply the same active non-geographic filters to both
 locations and deliberately ignore Explore's city and campus selections.
 Comparison mode and locations, along with Explore filters, are restored from

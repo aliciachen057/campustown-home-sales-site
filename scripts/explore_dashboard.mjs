@@ -638,7 +638,7 @@ function renderCityChart(rows) {
     return;
   }
   const width = chartWidth("explore-city-chart");
-  const left = width < 430 ? 104 : 150;
+  const left = width < 430 ? 116 : 150;
   const right = 54;
   const top = 14;
   const rowHeight = 28;
@@ -862,7 +862,7 @@ function renderComparison(rows, filters, state, bounds) {
     );
     const card = document.createElement("article");
     card.className = "comparison-metric";
-    const heading = document.createElement("h4");
+    const heading = document.createElement("h3");
     heading.textContent = label;
     card.append(heading);
     [[comparison.locationA, "first"], [comparison.locationB, "second"]]
@@ -1737,6 +1737,9 @@ export function initializeExploreDashboard(data) {
     );
     configureComparisonControls(rows, comparisonState);
     update();
+  });
+  window.addEventListener("atlas-theme-change", () => {
+    if (lastValidFilters) refreshExploreMap(mapState, lastValidFilters, rows, bounds);
   });
   window.addEventListener("resize", () => {
     if (latestResults) {
