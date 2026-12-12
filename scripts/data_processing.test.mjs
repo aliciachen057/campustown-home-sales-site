@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  calculateQ7Results,
+  calculateQ8Results,
+  calculateQ9Results,
+  calculateQ10Results,
   calculateQuestionResults,
   calculateDaysOnMarket,
+  createHistogram,
   findTiedHighest,
   maximum,
   mean,
@@ -230,4 +235,124 @@ test("Q2-Q6 remain based on the full prepared datasets, not the selected city", 
   assert.equal(resultsBeforeSelection.q4.length, 2);
   assert.equal(resultsBeforeSelection.q5.length, 2);
   assert.equal(resultsBeforeSelection.q6.length, 2);
+});
+
+test("Q7 uses exact bedroom counts, valid prices, city-state groups, and tied medians", () => {
+  const prepared = prepareDataset([
+    { listing_id: "1", city: "Alpha", state: "AA", sale_price: "10000", beds: "2" },
+    { listing_id: "2", city: "Alpha", state: "AA", sale_price: "30000", beds: "2" },
+    { listing_id: "3", city: "Alpha", state: "AA", sale_price: "90000", beds: "3" },
+    { listing_id: "4", city: "Beta", state: "BB", sale_price: "15000", beds: "2" },
+    { listing_id: "5", city: "Beta", state: "BB", sale_price: "25000", beds: "2" },
+    { listing_id: "6", city: "Gamma", state: "CC", sale_price: "20000", beds: "3" },
+    { listing_id: "7", city: "Gamma", state: "CC", sale_price: "5000001", beds: "2" }
+  ]);
+  const result = calculateQ7Results(prepared, 2);
+
+  assert.deepEqual(result.cities, [
+    { cityLabel: "Alpha, AA", medianSalePrice: 20000, sales: 2 },
+    { cityLabel: "Beta, BB", medianSalePrice: 20000, sales: 2 },
+    { cityLabel: "Gamma, CC", medianSalePrice: null, sales: 0 }
+  ]);
+  assert.deepEqual(result.winningCities.map((city) => city.cityLabel),
+    ["Alpha, AA", "Beta, BB"]);
+  assert.throws(() => calculateQ7Results(prepared, -1), RangeError);
+});
+
+test("Q8 includes both selected endpoints and zero-day sales within the valid-price scope", () => {
+  const { validPriceRows } = prepareDataset([
+    { city: "Alpha", state: "AA", sale_price: "10000",
+      list_date: "2025-01-01", contract_date: "2025-01-01" },
+    { city: "Alpha", state: "AA", sale_price: "300000",
+      list_date: "2025-01-01", contract_date: "2025-01-06" },
+    { city: "Beta", state: "BB", sale_price: "300000",
+      list_date: "2025-01-01", contract_date: "2025-01-01" },
+    { city: "Beta", state: "BB", sale_price: "5000000",
+      list_date: "2025-01-01", contract_date: "2025-01-05" },
+    { city: "Beta", state: "BB", sale_price: "5000000",
+      list_date: "", contract_date: "2025-01-05" },
+    { city: "Gamma", state: "CC", sale_price: "10000",
+      list_date: "", contract_date: "2025-01-02" },
+    { city: "Gamma", state: "CC", sale_price: "9999",
+      list_date: "2025-01-01", contract_date: "2025-01-02" },
+    { city: "Gamma", state: "CC", sale_price: "5000001",
+      list_date: "2025-01-01", contract_date: "2025-01-02" }
+  ]);
+  const result = calculateQ8Results(validPriceRows, 10000, 300000);
+  assert.deepEqual(result.cities, [
+    { cityLabel: "Alpha, AA", medianDays: 2.5, sales: 2 },
+    { cityLabel: "Beta, BB", medianDays: 0, sales: 1 },
+    { cityLabel: "Gamma, CC", medianDays: null, sales: 0 }
+  ]);
+  assert.deepEqual(result.winningCities.map((city) => city.cityLabel), ["Beta, BB"]);
+
+  const rangeAboveStandard = calculateQ8Results(validPriceRows, 5000000, 10000000);
+  assert.equal(rangeAboveStandard.eligibleSales, 1);
+  assert.equal(rangeAboveStandard.cities.find((city) => city.cityLabel === "Beta, BB").sales, 1);
+  const empty = calculateQ8Results(validPriceRows, 2000000, 3000000);
+  assert.equal(empty.eligibleSales, 0);
+  assert.deepEqual(empty.winningCities, []);
+  assert.throws(() => calculateQ8Results(validPriceRows, 300000, 10000), RangeError);
+  assert.throws(() => calculateQ8Results(validPriceRows, -1, 10000), RangeError);
+});
+
+test("Q9 counts every dated sale and returns all months and every busiest-month tie", () => {
+  const { allRows } = prepareDataset([
+    { city: "Champaign", state: "IL", sale_price: "0", sale_date: "2024-01-03" },
+    { city: "Champaign", state: "IL", sale_price: "81000000", sale_date: "2024-01-30" },
+    { city: "Champaign", state: "IL", sale_price: "10000", sale_date: "2024-03-01" },
+    { city: "Champaign", state: "IL", sale_price: "5000001", sale_date: "2024-03-31" },
+    { city: "Champaign", state: "IL", sale_price: "50000", sale_date: "" },
+    { city: "Davis", state: "CA", sale_price: "100000", sale_date: "2025-02-01" }
+  ]);
+  const result = calculateQ9Results(allRows, "Champaign, IL", 2024);
+  assert.equal(result.monthlySales.length, 12);
+  assert.deepEqual(result.monthlySales.map((month) => month.sales),
+    [2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(result.totalSales, 4);
+  assert.equal(result.busiestCount, 2);
+  assert.deepEqual(result.busiestMonths.map((month) => month.month), [1, 3]);
+
+  const noSales = calculateQ9Results(allRows, "Champaign, IL", 2025);
+  assert.equal(noSales.totalSales, 0);
+  assert.deepEqual(noSales.busiestMonths, []);
+});
+
+test("Q10 applies inclusive budget and bedroom boundaries and excludes missing distances only from the median", () => {
+  const { validPriceRows } = prepareDataset([
+    { city: "A", state: "AA", university: "Campus A", sale_price: "400000",
+      beds: "3", miles_to_campus: "1" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "300000",
+      beds: "4", miles_to_campus: "3" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "400000",
+      beds: "3", miles_to_campus: "" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "400000",
+      beds: "2", miles_to_campus: "0.5" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "5000001",
+      beds: "5", miles_to_campus: "0.2" },
+    { city: "B", state: "BB", university: "Campus B", sale_price: "100000",
+      beds: "5", miles_to_campus: "0.2" }
+  ]);
+  const result = calculateQ10Results(validPriceRows, "Campus A", 400000, 3);
+  assert.equal(result.qualifyingSales, 3);
+  assert.equal(result.distanceSales, 2);
+  assert.equal(result.missingDistanceSales, 1);
+  assert.equal(result.medianDistance, 2);
+  assert.deepEqual(result.distances, [1, 3]);
+
+  const aboveStandardBudget = calculateQ10Results(validPriceRows, "Campus A", 10000000, 3);
+  assert.equal(aboveStandardBudget.qualifyingSales, 3);
+  const noSales = calculateQ10Results(validPriceRows, "Campus A", 200000, 3);
+  assert.equal(noSales.qualifyingSales, 0);
+  assert.equal(noSales.medianDistance, null);
+  assert.throws(() => calculateQ10Results(validPriceRows, "Campus A", -1, 3), RangeError);
+  assert.throws(() => calculateQ10Results(validPriceRows, "Campus A", 400000, 2.5), RangeError);
+});
+
+test("histogram includes the maximum endpoint and handles equal values and no data", () => {
+  const bins = createHistogram([1, 2, 3, 4], 3);
+  assert.equal(bins.reduce((total, bin) => total + bin.sales, 0), 4);
+  assert.equal(bins.at(-1).sales, 2);
+  assert.deepEqual(createHistogram([2, 2, 2]), [{ start: 1.5, end: 2.5, sales: 3 }]);
+  assert.deepEqual(createHistogram([]), []);
 });
