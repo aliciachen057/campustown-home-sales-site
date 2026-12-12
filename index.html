@@ -7,11 +7,24 @@
   <meta name="theme-color" content="#182D3B">
   <title>Campus Housing Atlas | College-Town Housing Markets</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css">
   <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/Inter-Variable.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Playfair Display";
+      src: url("assets/fonts/Playfair-Display-Variable.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400 900;
+      font-display: swap;
+    }
+
     :root {
       --color-navy: #182D3B;
       --color-teal: #347F79;
@@ -20,10 +33,21 @@
       --color-terracotta-dark: #8D4F2E;
       --color-ivory: #F7F5EF;
       --color-white: #FFFFFF;
+      --color-surface: var(--color-white);
       --color-text: #263842;
       --color-muted: #596970;
       --color-border: #E1E2DC;
       --color-surface-soft: #F4F5F1;
+      --color-control-border: #C8D1CF;
+      --color-chart-grid: #E1E2DC;
+      --color-chart-neutral: #82918D;
+      --color-chart-negative: #78838B;
+      --color-focus: var(--color-terracotta);
+      --color-map-land: #F9F5E9;
+      --color-map-outline: #8C9AAA;
+      --color-map-grid: #B7C5CF;
+      --color-map-connector: #68788A;
+      --color-map-anchor: #536078;
       --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-editorial: "Playfair Display", Georgia, "Times New Roman", serif;
       --content-width: 82rem;
@@ -175,7 +199,7 @@
 
     .city-picker select:focus {
       outline: 3px solid rgb(75 166 154 / 30%);
-      border-color: #287d76;
+      border-color: var(--color-teal-dark);
     }
 
     .city-details {
@@ -260,12 +284,12 @@
     .bar {
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #287d76, #4ba69a);
+      background: linear-gradient(90deg, var(--color-teal-dark), var(--color-teal));
       transition: width 400ms ease;
     }
 
     .bar--highest {
-      background: linear-gradient(90deg, #b85b25, #e58b45);
+      background: linear-gradient(90deg, var(--color-terracotta-dark), var(--color-terracotta));
     }
 
     .bar-value {
@@ -369,7 +393,7 @@
     .question-field select:focus-visible {
       outline: 3px solid rgb(75 166 154 / 30%);
       outline-offset: 2px;
-      border-color: #287d76;
+      border-color: var(--color-teal-dark);
     }
 
     .question-field [aria-invalid="true"] {
@@ -412,9 +436,9 @@
     .explore-button {
       min-height: 2.65rem;
       padding: 0.6rem 1rem;
-      border: 1px solid #287d76;
+      border: 1px solid var(--color-teal-dark);
       border-radius: 0.5rem;
-      background: #287d76;
+      background: var(--color-teal-dark);
       color: #fff;
       font: inherit;
       font-weight: 800;
@@ -507,7 +531,7 @@
     .explore-field select:focus-visible {
       outline: 3px solid rgb(75 166 154 / 30%);
       outline-offset: 2px;
-      border-color: #287d76;
+      border-color: var(--color-teal-dark);
     }
 
     .explore-field [aria-invalid="true"] {
@@ -545,7 +569,7 @@
       background: linear-gradient(
         to right,
         #dfe5ec 0 var(--range-start),
-        #4ba69a var(--range-start) var(--range-end),
+        var(--color-teal) var(--range-start) var(--range-end),
         #dfe5ec var(--range-end) 100%
       );
     }
@@ -670,27 +694,27 @@
     }
 
     .explore-chart text {
-      fill: #33425c;
+      fill: var(--color-text);
       font-size: 10px;
     }
 
     .explore-chart .axis-label {
-      fill: #66738a;
+      fill: var(--color-muted);
       font-size: 9px;
       font-weight: 700;
     }
 
     .explore-chart .grid-line {
-      stroke: #e6ebf2;
+      stroke: var(--color-chart-grid);
       stroke-width: 1;
     }
 
     .explore-chart .bar-positive {
-      fill: #4ba69a;
+      fill: var(--color-teal);
     }
 
     .explore-chart .bar-highlight {
-      fill: #e58b45;
+      fill: var(--color-terracotta);
     }
 
     .explore-market-section {
@@ -792,13 +816,13 @@
       height: 0.8rem;
       border: 2px solid #fff;
       border-radius: 50%;
-      background: #287d76;
-      box-shadow: 0 0 0 1px #287d76;
+      background: var(--color-teal);
+      box-shadow: 0 0 0 1px var(--color-teal-dark);
     }
 
     .map-legend-mark--selected {
-      background: #e58b45;
-      box-shadow: 0 0 0 1px #a74e1d;
+      background: var(--color-terracotta);
+      box-shadow: 0 0 0 1px var(--color-terracotta-dark);
     }
 
     .map-message {
@@ -871,11 +895,11 @@
     .comparison-bar {
       height: 100%;
       border-radius: inherit;
-      background: #287d76;
+      background: var(--color-teal);
     }
 
     .comparison-bar--second {
-      background: #e58b45;
+      background: var(--color-terracotta);
     }
 
     .comparison-difference {
@@ -1026,28 +1050,28 @@
     }
 
     .fallback-map-land {
-      fill: #f9f5e9;
-      stroke: #8c9aaa;
+      fill: var(--color-map-land);
+      stroke: var(--color-map-outline);
       stroke-width: 1.4;
       vector-effect: non-scaling-stroke;
     }
 
     .fallback-map-grid {
-      stroke: #b7c5cf;
+      stroke: var(--color-map-grid);
       stroke-width: 0.7;
       stroke-dasharray: 3 4;
       vector-effect: non-scaling-stroke;
     }
 
     .fallback-map-leader {
-      stroke: #68788a;
+      stroke: var(--color-map-connector);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
 
     .fallback-map-anchor {
-      fill: #fff;
-      stroke: #536078;
+      fill: var(--color-white);
+      stroke: var(--color-map-anchor);
       stroke-width: 1.5;
       vector-effect: non-scaling-stroke;
     }
@@ -1073,7 +1097,7 @@
     }
 
     .fallback-map-marker-dot {
-      fill: #287d76;
+      fill: var(--color-teal);
       stroke: #fff;
       stroke-width: 2;
       pointer-events: none;
@@ -1081,8 +1105,8 @@
     }
 
     .fallback-map-marker.is-selected .fallback-map-marker-dot {
-      fill: #e58b45;
-      stroke: #a74e1d;
+      fill: var(--color-terracotta);
+      stroke: var(--color-terracotta-dark);
       stroke-width: 3;
     }
 
@@ -1092,7 +1116,7 @@
     }
 
     .fallback-map-credit {
-      fill: #536078;
+      fill: var(--color-muted);
       font-size: 8px;
       font-family: inherit;
     }
@@ -1104,83 +1128,83 @@
     .chart-empty {
       margin: 0;
       padding: 1.5rem 1rem;
-      border: 1px dashed #cbd5e1;
+      border: 1px dashed var(--color-control-border);
       border-radius: 0.65rem;
-      color: #536078;
+      color: var(--color-muted);
       text-align: center;
       line-height: 1.5;
     }
 
     .histogram-bar {
-      fill: #4ba69a;
+      fill: var(--color-teal);
     }
 
     .median-line {
-      stroke: #d97732;
+      stroke: var(--color-terracotta);
       stroke-width: 3;
       stroke-dasharray: 7 5;
     }
 
     .analysis-chart text {
-      fill: #33425c;
+      fill: var(--color-text);
       font-size: 14px;
     }
 
     .analysis-chart .axis-label {
-      fill: #66738a;
+      fill: var(--color-muted);
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.04em;
     }
 
     .analysis-chart .grid-line {
-      stroke: #e6ebf2;
+      stroke: var(--color-chart-grid);
       stroke-width: 1;
     }
 
     .analysis-chart .zero-line {
-      stroke: #59677d;
+      stroke: var(--color-muted);
       stroke-width: 2;
     }
 
     .analysis-chart .dumbbell-line,
     .analysis-chart .slope-line {
-      stroke: #bdc9d8;
+      stroke: var(--color-chart-neutral);
       stroke-width: 2;
     }
 
     .analysis-chart .dumbbell-line.is-winner,
     .analysis-chart .slope-line.is-changed {
-      stroke: #d97732;
+      stroke: var(--color-terracotta);
       stroke-width: 3;
     }
 
     .analysis-chart .mean-dot {
-      fill: #287d76;
+      fill: var(--color-teal);
     }
 
     .analysis-chart .median-dot {
-      fill: #fff;
-      stroke: #52657e;
+      fill: var(--color-white);
+      stroke: var(--color-navy);
       stroke-width: 2.5;
     }
 
     .analysis-chart .mean-dot.is-winner,
     .analysis-chart .median-dot.is-winner {
-      fill: #e58b45;
-      stroke: #a74e1d;
+      fill: var(--color-terracotta);
+      stroke: var(--color-terracotta-dark);
     }
 
     .analysis-chart .bar-positive {
-      fill: #4ba69a;
+      fill: var(--color-teal);
     }
 
     .analysis-chart .bar-negative {
-      fill: #7d8ca2;
+      fill: var(--color-chart-negative);
     }
 
     .analysis-chart .bar-highlight {
-      fill: #e58b45;
+      fill: var(--color-terracotta);
     }
 
     .analysis-chart .value-label {
@@ -1188,7 +1212,7 @@
     }
 
     .analysis-chart .answer-label {
-      fill: #a74e1d;
+      fill: var(--color-terracotta-dark);
       font-weight: 800;
     }
 
@@ -1219,16 +1243,16 @@
       width: 0.7rem;
       height: 0.7rem;
       border-radius: 50%;
-      background: #287d76;
+      background: var(--color-teal);
     }
 
     .legend-mark--median {
-      border: 2px solid #52657e;
-      background: #fff;
+      border: 2px solid var(--color-navy);
+      background: var(--color-white);
     }
 
     .legend-mark--winner {
-      background: #e58b45;
+      background: var(--color-terracotta);
     }
 
     .status {
@@ -2128,6 +2152,314 @@
       text-underline-offset: 0.2em;
     }
 
+    .hero-inner {
+      gap: clamp(1.5rem, 4vw, 3.8rem);
+      padding: clamp(2.25rem, 4.7vw, 4rem) 0;
+    }
+
+    .hero-actions {
+      margin-top: 1.35rem;
+    }
+
+    .hero-stat {
+      padding: 0.9rem 0;
+    }
+
+    .explore-filters {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding: 0.9rem;
+    }
+
+    .explore-filter-group {
+      min-width: 0;
+      margin: 0;
+      padding: 0.9rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.7rem;
+      background: var(--color-surface);
+    }
+
+    .explore-filter-group legend {
+      padding: 0 0.35rem;
+      color: var(--color-navy);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .explore-filter-group--location,
+    .explore-filter-group--price {
+      grid-column: span 6;
+    }
+
+    .explore-filter-group--features {
+      grid-column: 1 / -1;
+    }
+
+    .explore-filter-group-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      align-items: start;
+    }
+
+    .explore-filter-group--location .explore-filter-group-grid,
+    .explore-filter-group--features .explore-filter-group-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .explore-filter-group--price .explore-filter-group-grid > .explore-field:first-child,
+    .explore-filter-group .explore-range {
+      grid-column: 1 / -1;
+    }
+
+    .explore-filter-group .explore-range {
+      margin: 0;
+    }
+
+    .explore-filter-group .explore-field {
+      padding: 0;
+    }
+
+    .explore-field select[data-choice] {
+      padding-left: 0.9rem;
+      box-shadow: inset 0.22rem 0 0 var(--color-navy);
+    }
+
+    .explore-field select[data-choice="yes"] {
+      box-shadow: inset 0.22rem 0 0 var(--color-teal);
+    }
+
+    .explore-field select[data-choice="no"] {
+      box-shadow: inset 0.22rem 0 0 var(--color-chart-negative);
+    }
+
+    .explore-field select[data-choice="unknown"] {
+      box-shadow: inset 0.22rem 0 0 var(--color-terracotta);
+    }
+
+    .explore-range-sliders {
+      grid-template: 2.5rem / 1fr;
+    }
+
+    .explore-range-sliders input[type="range"] {
+      height: 2.5rem;
+    }
+
+    .explore-range-sliders input[type="range"]::-webkit-slider-thumb {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin-top: -0.4rem;
+      border-width: 3px;
+      box-shadow: 0 0 0 2px var(--color-teal-dark);
+    }
+
+    .explore-range-sliders input[type="range"]::-moz-range-thumb {
+      width: 1rem;
+      height: 1rem;
+      border-width: 3px;
+      box-shadow: 0 0 0 2px var(--color-teal-dark);
+    }
+
+    .explore-toolbar {
+      align-items: center;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.7rem;
+      background: var(--color-surface-soft);
+    }
+
+    .explore-result-count {
+      font-size: 1rem;
+    }
+
+    .explore-actions {
+      align-items: center;
+      margin-top: 0.8rem;
+    }
+
+    .explore-button,
+    .map-zoom-controls button {
+      min-height: 2.75rem;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .explore-button:active,
+    .map-zoom-controls button:active,
+    .filter-chip:active {
+      transform: translateY(1px);
+    }
+
+    .explore-field.is-active label,
+    .explore-field.is-active legend {
+      color: var(--color-teal-dark);
+    }
+
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+
+    .active-filters[hidden] {
+      display: none;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      min-height: 2.35rem;
+      max-width: 100%;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.55rem 0.35rem 0.75rem;
+      border: 1px solid #B9D2CD;
+      border-radius: 999px;
+      background: #EDF5F2;
+      color: var(--color-navy);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--color-teal);
+      background: #E1EFEB;
+    }
+
+    .filter-chip svg {
+      width: 0.85rem;
+      height: 0.85rem;
+      flex: 0 0 auto;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .filter-chip span {
+      overflow-wrap: anywhere;
+    }
+
+    .comparison-locations {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+
+    .comparison-location {
+      min-width: 0;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--color-border);
+      border-top: 4px solid var(--color-teal);
+      border-radius: 0.7rem;
+      background: var(--color-surface-soft);
+    }
+
+    .comparison-location--second {
+      border-top-color: var(--color-terracotta);
+    }
+
+    .comparison-location-name {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--color-navy);
+      font-family: var(--font-editorial);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .comparison-location-price {
+      display: block;
+      margin-top: 0.35rem;
+      color: var(--color-navy);
+      font-size: clamp(1.3rem, 2.7vw, 1.8rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comparison-location-meta {
+      margin: 0.15rem 0 0;
+      color: var(--color-muted);
+      font-size: 0.86rem;
+    }
+
+    .comparison-note {
+      margin: -0.5rem 0 0.9rem;
+      color: var(--color-muted);
+      font-size: 0.84rem;
+    }
+
+    .comparison-market-label {
+      align-items: flex-start;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comparison-market-label span {
+      overflow-wrap: anywhere;
+    }
+
+    .results-table tbody tr:nth-child(even) {
+      background: #F7F8F5;
+    }
+
+    .results-table tbody tr:hover {
+      background: #EDF5F2;
+    }
+
+    .results-table td {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .results-table td:first-child {
+      color: var(--color-navy);
+      font-weight: 700;
+    }
+
+    .sort-button[aria-pressed="true"] {
+      border-bottom: 2px solid currentColor;
+    }
+
+    .sort-button:hover {
+      color: var(--color-teal-dark);
+      background: var(--color-surface-soft);
+    }
+
+    .analysis-chart [tabindex="0"]:focus-visible,
+    .explore-chart [tabindex="0"]:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+      filter: drop-shadow(0 0 2px rgb(24 45 59 / 45%));
+    }
+
+    .leaflet-popup-content-wrapper,
+    .leaflet-tooltip {
+      border-radius: 0.55rem;
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .leaflet-popup-content p {
+      margin: 0.3rem 0;
+    }
+
+    .map-message strong {
+      color: var(--color-navy);
+    }
+
+    @media (max-width: 900px) {
+      .explore-filter-group--location,
+      .explore-filter-group--price {
+        grid-column: 1 / -1;
+      }
+    }
+
     @media (max-width: 850px) {
       .hero-inner {
         grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.7fr);
@@ -2146,20 +2478,43 @@
     @media (max-width: 700px) {
       .site-header-inner {
         min-height: 4rem;
+        width: calc(100% - 2rem);
+        gap: 0.5rem;
       }
 
       .primary-nav {
         display: none;
       }
 
+      .brand {
+        gap: 0.45rem;
+        font-size: 0.88rem;
+      }
+
+      .brand-mark {
+        width: 1.65rem;
+        height: 1.65rem;
+      }
+
       .mobile-nav {
         display: block;
       }
 
+      .mobile-nav summary {
+        gap: 0.35rem;
+        min-height: 2.5rem;
+        padding: 0.35rem 0.55rem;
+        font-size: 0.82rem;
+      }
+
+      .mobile-nav:not([open]) .mobile-nav-links {
+        display: none;
+      }
+
       .hero-inner {
         grid-template-columns: minmax(0, 1fr);
-        gap: 2rem;
-        padding: 2.7rem 0;
+        gap: 1.35rem;
+        padding: 2rem 0;
       }
 
       .hero-stats {
@@ -2204,7 +2559,7 @@
       main,
       .site-header-inner,
       .hero-inner {
-        width: min(100% - 1.25rem, var(--content-width));
+        width: min(100% - 2rem, var(--content-width));
       }
 
       main {
@@ -2233,6 +2588,25 @@
 
       .footer-links {
         gap: 0.65rem 1rem;
+      }
+
+      .explore-filter-group--location,
+      .explore-filter-group--price,
+      .explore-filter-group--features {
+        grid-column: 1 / -1;
+      }
+
+      .explore-filter-group--location .explore-filter-group-grid,
+      .explore-filter-group--features .explore-filter-group-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .explore-filter-group--price .explore-filter-group-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .comparison-locations {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -2304,89 +2678,105 @@
           <p id="explore-result-count" class="explore-result-count" aria-live="polite"></p>
           <p id="explore-validation" class="explore-validation" role="status"></p>
         </div>
-        <div id="explore-filters" class="explore-filters" aria-label="Explore filters">
-          <div class="explore-field" data-filter="campus">
-            <label for="explore-campus">Campus area</label>
-            <select id="explore-campus"><option value="">Any campus area</option></select>
-          </div>
-          <div class="explore-field" data-filter="city">
-            <label for="explore-city">City</label>
-            <select id="explore-city"><option value="">Any city</option></select>
-          </div>
-          <div class="explore-field" data-filter="year">
-            <label for="explore-year">Sale year</label>
-            <select id="explore-year"><option value="">Any year</option></select>
-          </div>
-          <div class="explore-field" data-filter="bedrooms">
-            <label for="explore-bedrooms">Exact number of bedrooms</label>
-            <select id="explore-bedrooms"><option value="">Any bedroom count</option></select>
-          </div>
-          <div class="explore-field" data-filter="minimumPrice">
-            <label for="explore-minimum-price">Minimum sale price (USD)</label>
-            <input id="explore-minimum-price" type="number" min="10000" max="5000000" step="1" inputmode="decimal">
-          </div>
-          <div class="explore-field" data-filter="maximumPrice">
-            <label for="explore-maximum-price">Maximum sale price (USD)</label>
-            <input id="explore-maximum-price" type="number" min="10000" max="5000000" step="1" inputmode="decimal">
-          </div>
-          <fieldset class="explore-field explore-range" data-filter="distance">
-            <legend>Distance from campus (miles)</legend>
-            <div class="explore-range-sliders" id="explore-distance-sliders">
-              <div class="explore-range-track" aria-hidden="true"></div>
-              <input id="explore-distance-min-slider" type="range" aria-label="Minimum distance slider">
-              <input id="explore-distance-max-slider" type="range" aria-label="Maximum distance slider">
-            </div>
-            <div class="explore-range-pair">
-              <div class="explore-field">
-                <label for="explore-distance-minimum">Minimum miles</label>
-                <input id="explore-distance-minimum" type="number" step="any" inputmode="decimal">
+        <div id="explore-filters" class="explore-filters" role="group" aria-label="Explore filters">
+          <fieldset class="explore-filter-group explore-filter-group--location">
+            <legend>Location &amp; time</legend>
+            <div class="explore-filter-group-grid">
+              <div class="explore-field" data-filter="campus">
+                <label for="explore-campus">Campus area</label>
+                <select id="explore-campus"><option value="">Any campus area</option></select>
               </div>
-              <div class="explore-field">
-                <label for="explore-distance-maximum">Maximum miles</label>
-                <input id="explore-distance-maximum" type="number" step="any" inputmode="decimal">
+              <div class="explore-field" data-filter="city">
+                <label for="explore-city">City</label>
+                <select id="explore-city"><option value="">Any city</option></select>
+              </div>
+              <div class="explore-field" data-filter="year">
+                <label for="explore-year">Sale year</label>
+                <select id="explore-year"><option value="">Any year</option></select>
               </div>
             </div>
           </fieldset>
-          <fieldset class="explore-field explore-range" data-filter="livingArea">
-            <legend>Living area (square feet)</legend>
-            <div class="explore-range-sliders" id="explore-living-area-sliders">
-              <div class="explore-range-track" aria-hidden="true"></div>
-              <input id="explore-living-area-min-slider" type="range" aria-label="Minimum living area slider">
-              <input id="explore-living-area-max-slider" type="range" aria-label="Maximum living area slider">
-            </div>
-            <div class="explore-range-pair">
-              <div class="explore-field">
-                <label for="explore-living-area-minimum">Minimum square feet</label>
-                <input id="explore-living-area-minimum" type="number" step="1" inputmode="numeric">
+          <fieldset class="explore-filter-group explore-filter-group--price">
+            <legend>Price &amp; property size</legend>
+            <div class="explore-filter-group-grid">
+              <div class="explore-field" data-filter="bedrooms">
+                <label for="explore-bedrooms">Exact bedroom count</label>
+                <select id="explore-bedrooms"><option value="">Any bedroom count</option></select>
               </div>
-              <div class="explore-field">
-                <label for="explore-living-area-maximum">Maximum square feet</label>
-                <input id="explore-living-area-maximum" type="number" step="1" inputmode="numeric">
+              <div class="explore-field" data-filter="minimumPrice">
+                <label for="explore-minimum-price">Minimum sale price (USD)</label>
+                <input id="explore-minimum-price" type="number" min="10000" max="5000000" step="1" inputmode="decimal">
+              </div>
+              <div class="explore-field" data-filter="maximumPrice">
+                <label for="explore-maximum-price">Maximum sale price (USD)</label>
+                <input id="explore-maximum-price" type="number" min="10000" max="5000000" step="1" inputmode="decimal">
+              </div>
+              <fieldset class="explore-field explore-range" data-filter="livingArea">
+                <legend>Living area (square feet)</legend>
+                <div class="explore-range-sliders" id="explore-living-area-sliders">
+                  <div class="explore-range-track" aria-hidden="true"></div>
+                  <input id="explore-living-area-min-slider" type="range" aria-label="Minimum living area slider">
+                  <input id="explore-living-area-max-slider" type="range" aria-label="Maximum living area slider">
+                </div>
+                <div class="explore-range-pair">
+                  <div class="explore-field">
+                    <label for="explore-living-area-minimum">Minimum square feet</label>
+                    <input id="explore-living-area-minimum" type="number" step="1" inputmode="numeric">
+                  </div>
+                  <div class="explore-field">
+                    <label for="explore-living-area-maximum">Maximum square feet</label>
+                    <input id="explore-living-area-maximum" type="number" step="1" inputmode="numeric">
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="explore-field explore-range" data-filter="distance">
+                <legend>Distance from campus (miles)</legend>
+                <div class="explore-range-sliders" id="explore-distance-sliders">
+                  <div class="explore-range-track" aria-hidden="true"></div>
+                  <input id="explore-distance-min-slider" type="range" aria-label="Minimum distance slider">
+                  <input id="explore-distance-max-slider" type="range" aria-label="Maximum distance slider">
+                </div>
+                <div class="explore-range-pair">
+                  <div class="explore-field">
+                    <label for="explore-distance-minimum">Minimum miles</label>
+                    <input id="explore-distance-minimum" type="number" step="any" inputmode="decimal">
+                  </div>
+                  <div class="explore-field">
+                    <label for="explore-distance-maximum">Maximum miles</label>
+                    <input id="explore-distance-maximum" type="number" step="any" inputmode="decimal">
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+          </fieldset>
+          <fieldset class="explore-filter-group explore-filter-group--features">
+            <legend>Home features</legend>
+            <div class="explore-filter-group-grid">
+              <div class="explore-field" data-filter="garage">
+                <label for="explore-garage">Garage</label>
+                <select id="explore-garage" data-choice="any">
+                  <option value="any">Any</option><option value="yes">Yes</option>
+                  <option value="no">No</option><option value="unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="explore-field" data-filter="basement">
+                <label for="explore-basement">Basement</label>
+                <select id="explore-basement" data-choice="any">
+                  <option value="any">Any</option><option value="yes">Yes</option>
+                  <option value="no">No</option><option value="unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="explore-field" data-filter="fireplace">
+                <label for="explore-fireplace">Fireplace</label>
+                <select id="explore-fireplace" data-choice="any">
+                  <option value="any">Any</option><option value="yes">Yes</option>
+                  <option value="no">No</option><option value="unknown">Unknown</option>
+                </select>
               </div>
             </div>
           </fieldset>
-          <div class="explore-field" data-filter="garage">
-            <label for="explore-garage">Garage</label>
-            <select id="explore-garage">
-              <option value="any">Any</option><option value="yes">Yes</option>
-              <option value="no">No</option><option value="unknown">Unknown</option>
-            </select>
-          </div>
-          <div class="explore-field" data-filter="basement">
-            <label for="explore-basement">Basement</label>
-            <select id="explore-basement">
-              <option value="any">Any</option><option value="yes">Yes</option>
-              <option value="no">No</option><option value="unknown">Unknown</option>
-            </select>
-          </div>
-          <div class="explore-field" data-filter="fireplace">
-            <label for="explore-fireplace">Fireplace</label>
-            <select id="explore-fireplace">
-              <option value="any">Any</option><option value="yes">Yes</option>
-              <option value="no">No</option><option value="unknown">Unknown</option>
-            </select>
-          </div>
         </div>
+        <div id="explore-active-filters" class="active-filters" aria-label="Active filters" hidden></div>
         <div class="explore-actions">
           <button id="explore-reset" class="explore-button explore-button--secondary" type="button">Reset filters</button>
           <button id="explore-copy-link" class="explore-button" type="button">Copy link to this view</button>
@@ -2438,7 +2828,7 @@
         </div>
         <section class="explore-market-section" aria-labelledby="explore-map-title">
           <h3 id="explore-map-title">Interactive map of college-town markets</h3>
-          <p>Marker positions use each city’s median latitude and median longitude from valid coordinate pairs across all recorded sales. Marker sale statistics use valid-price records matching the other active Explore filters. In the local fallback, nearby markers use connector lines to remain individually selectable; each line starts at the exact median-coordinate location.</p>
+          <p>Marker positions use each city’s median latitude and longitude from valid coordinate pairs across all recorded sales. Median prices and matching-sale counts use the valid-price records that meet the active non-location Explore filters. Select a marker or use the city selector; if map tiles cannot load, the built-in interactive map remains available.</p>
           <div class="explore-map-layout">
             <div id="explore-map" role="region" aria-label="Interactive map of the 18 cities in the dataset"></div>
             <div class="explore-map-controls">
@@ -2473,11 +2863,11 @@
                   <th scope="col" data-sort-column="cityLabel" aria-sort="none"><button class="sort-button" type="button" data-sort-key="cityLabel" aria-label="Sort by city and state">City and state<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
                   <th scope="col" data-sort-column="campus" aria-sort="none"><button class="sort-button" type="button" data-sort-key="campus" aria-label="Sort by campus area">Campus area<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
                   <th scope="col" data-sort-column="sales" aria-sort="none"><button class="sort-button" type="button" data-sort-key="sales" aria-label="Sort by number of sales">Sales<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
-                  <th scope="col" data-sort-column="medianSalePrice" aria-sort="descending"><button class="sort-button" type="button" data-sort-key="medianSalePrice" aria-label="Sort by median sale price, descending" aria-pressed="true">Median price<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
-                  <th scope="col" data-sort-column="medianDaysOnMarket" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianDaysOnMarket" aria-label="Sort by median days on market">Median days<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
-                  <th scope="col" data-sort-column="medianDistance" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianDistance" aria-label="Sort by median distance to campus">Median miles<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
-                  <th scope="col" data-sort-column="medianLivingArea" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianLivingArea" aria-label="Sort by median living area">Median sq ft<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
-                  <th scope="col" data-sort-column="medianPricePerSquareFoot" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianPricePerSquareFoot" aria-label="Sort by median price per square foot">Median $/sq ft<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianSalePrice" aria-sort="descending"><button class="sort-button" type="button" data-sort-key="medianSalePrice" aria-label="Sort by median sale price, descending" aria-pressed="true">Median price (USD)<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianDaysOnMarket" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianDaysOnMarket" aria-label="Sort by median days on market">Median days (days)<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianDistance" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianDistance" aria-label="Sort by median distance to campus">Median distance (mi)<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianLivingArea" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianLivingArea" aria-label="Sort by median living area">Median living area (sq ft)<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianPricePerSquareFoot" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianPricePerSquareFoot" aria-label="Sort by median price per square foot">Median price / sq ft (USD)<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
                 </tr>
               </thead>
               <tbody id="explore-results-body"></tbody>
@@ -2490,6 +2880,7 @@
     <section id="compare" class="dashboard comparison-dashboard" aria-labelledby="compare-title">
       <h2 id="compare-title">Compare Housing Markets</h2>
       <p>Compare two cities or two campus areas using the same active non-geographic Explore filters. The current Explore city and campus selections are intentionally ignored for this comparison so they cannot exclude either location.</p>
+      <p class="comparison-note">Each paired bar is scaled separately within its metric; missing values are shown as N/A.</p>
       <div class="compare-controls">
         <div class="compare-field">
           <label for="compare-mode">Compare locations by</label>
@@ -2507,6 +2898,7 @@
           <select id="compare-location-b"></select>
         </div>
       </div>
+      <div id="comparison-locations" class="comparison-locations" aria-label="Selected markets"></div>
       <div id="comparison-results" class="comparison-metrics" aria-live="polite"></div>
     </section>
 
@@ -2735,7 +3127,7 @@
     </div>
   </footer>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/leaflet/leaflet.js"></script>
   <script type="module" src="scripts/dashboard.mjs"></script>
 </body>
 </html>

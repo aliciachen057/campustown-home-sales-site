@@ -24,10 +24,17 @@ The Explore map groups by city and state and places markers at the median
 latitude and median longitude of valid coordinate pairs from all recorded
 sales. Its sales statistics use valid-price records and follow the other active
 Explore filters. Leaflet and OpenStreetMap tiles are used when their public
-resources are reachable; a local, keyboard- and touch-operable SVG map remains
-available when external map resources cannot load. The local map is a
-simplified contiguous-U.S. outline with plotted dataset coordinates and
-zoom/pan controls.
+resources are reachable. The pinned Leaflet 1.9.4 library and styles are
+stored locally under `assets/leaflet/` with their BSD 2-Clause license; OpenStreetMap
+tile attribution is retained. If the tiles cannot load, a keyboard- and
+touch-operable local SVG map remains available with a clear status message.
+The fallback is a simplified contiguous-U.S. outline with plotted dataset
+coordinates and zoom/pan controls.
+
+Inter and Playfair Display variable fonts are stored locally under
+`assets/fonts/` with their SIL Open Font Licenses, so the intended typography
+does not depend on Google Fonts being reachable. System and serif fallbacks
+remain defined in the site styles.
 
 Market comparisons apply the same active non-geographic filters to both
 locations and deliberately ignore Explore's city and campus selections.

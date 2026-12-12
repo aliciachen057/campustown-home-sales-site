@@ -27,6 +27,7 @@ const exactDollar = new Intl.NumberFormat("en-US", {
 });
 const integerFormat = new Intl.NumberFormat("en-US");
 const decimalFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+const rangeFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
 const comparisonCurrency = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -53,11 +54,11 @@ const resultColumns = [
   { key: "cityLabel", label: "City and state" },
   { key: "campus", label: "Campus area" },
   { key: "sales", label: "Sales" },
-  { key: "medianSalePrice", label: "Median price" },
-  { key: "medianDaysOnMarket", label: "Median days" },
-  { key: "medianDistance", label: "Median miles" },
-  { key: "medianLivingArea", label: "Median sq ft" },
-  { key: "medianPricePerSquareFoot", label: "Median $/sq ft" }
+  { key: "medianSalePrice", label: "Median price (USD)" },
+  { key: "medianDaysOnMarket", label: "Median days (days)" },
+  { key: "medianDistance", label: "Median distance (mi)" },
+  { key: "medianLivingArea", label: "Median living area (sq ft)" },
+  { key: "medianPricePerSquareFoot", label: "Median price / sq ft (USD)" }
 ];
 
 function element(id) {
@@ -81,10 +82,20 @@ function svgElement(name, attributes = {}, text = null) {
 
 function appendTitle(node, text) {
   node.append(svgElement("title", {}, text));
+  node.setAttribute("role", "img");
+  node.setAttribute("tabindex", "0");
+  node.setAttribute("focusable", "true");
+  node.setAttribute("aria-label", text);
 }
 
 function chartWidth(id) {
   return Math.max(element(id).clientWidth, 300);
+}
+
+function atlasColor(token) {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(token)
+    .trim();
 }
 
 function renderMessage(id, message) {
@@ -97,7 +108,7 @@ function renderMessage(id, message) {
 function renderSvg(id, width, height, label, draw) {
   const svg = svgElement("svg", {
     viewBox: `0 0 ${width} ${height}`,
-    role: "img",
+    role: "group",
     "aria-label": label
   });
   svg.append(svgElement("title", {}, label));
@@ -258,6 +269,44 @@ export function serializeExploreFilters(filters, bounds, search = "") {
     }
   });
   return params;
+}
+
+export function clearExploreFilter(filters, key, bounds) {
+  const cleared = { ...filters };
+  switch (key) {
+    case "campus":
+      cleared.campus = "";
+      break;
+    case "city":
+      cleared.city = "";
+      break;
+    case "year":
+      cleared.year = null;
+      break;
+    case "bedrooms":
+      cleared.bedrooms = null;
+      break;
+    case "price":
+      cleared.minimumPrice = MIN_VALID_SALE_PRICE;
+      cleared.maximumPrice = MAX_VALID_SALE_PRICE;
+      break;
+    case "distance":
+      cleared.minimumDistance = bounds.distance.minimum;
+      cleared.maximumDistance = bounds.distance.maximum;
+      break;
+    case "livingArea":
+      cleared.minimumLivingArea = bounds.livingArea.minimum;
+      cleared.maximumLivingArea = bounds.livingArea.maximum;
+      break;
+    case "garage":
+    case "basement":
+    case "fireplace":
+      cleared[key] = "any";
+      break;
+    default:
+      throw new RangeError(`Unknown Explore filter: ${key}`);
+  }
+  return cleared;
 }
 
 export function parseExploreComparisonUrlState(search, rows) {
@@ -485,9 +534,82 @@ function updateActiveFields(filters, bounds) {
     document.querySelector(`[data-filter="${key}"]`)
       .classList.toggle("is-active", isActive);
   });
+  ["garage", "basement", "fireplace"].forEach((feature) => {
+    element(`explore-${feature}`).dataset.choice = filters[feature];
+  });
   element("explore-filters").classList.toggle(
     "has-active-filters", Object.values(active).some(Boolean)
   );
+}
+
+function renderActiveFilters(filters, bounds) {
+  const entries = [];
+  if (filters.campus) {
+    entries.push(["campus", `Campus: ${filters.campus}`]);
+  }
+  if (filters.city) {
+    entries.push(["city", `City: ${filters.city}`]);
+  }
+  if (filters.year !== null) {
+    entries.push(["year", `Sale year: ${filters.year}`]);
+  }
+  if (filters.bedrooms !== null) {
+    entries.push(["bedrooms", `Bedrooms: ${filters.bedrooms}`]);
+  }
+  if (filters.minimumPrice !== MIN_VALID_SALE_PRICE ||
+      filters.maximumPrice !== MAX_VALID_SALE_PRICE) {
+    entries.push([
+      "price",
+      `Price: ${money(filters.minimumPrice)}–${money(filters.maximumPrice)}`
+    ]);
+  }
+  if (filters.minimumDistance !== bounds.distance.minimum ||
+      filters.maximumDistance !== bounds.distance.maximum) {
+    entries.push([
+      "distance",
+      `Distance: ${rangeFormat.format(filters.minimumDistance)}–` +
+        `${rangeFormat.format(filters.maximumDistance)} miles`
+    ]);
+  }
+  if (filters.minimumLivingArea !== bounds.livingArea.minimum ||
+      filters.maximumLivingArea !== bounds.livingArea.maximum) {
+    entries.push([
+      "livingArea",
+      `Living area: ${integerFormat.format(filters.minimumLivingArea)}–` +
+        `${integerFormat.format(filters.maximumLivingArea)} sq ft`
+    ]);
+  }
+  ["garage", "basement", "fireplace"].forEach((feature) => {
+    if (filters[feature] !== "any") {
+      entries.push([
+        feature,
+        `${feature[0].toUpperCase()}${feature.slice(1)}: ` +
+          (filters[feature] === "unknown"
+            ? "Unknown (not reported)"
+            : filters[feature] === "yes" ? "Yes" : "No")
+      ]);
+    }
+  });
+
+  const container = element("explore-active-filters");
+  container.hidden = entries.length === 0;
+  container.replaceChildren(...entries.map(([key, label]) => {
+    const button = document.createElement("button");
+    button.className = "filter-chip";
+    button.type = "button";
+    button.dataset.filterChip = key;
+    button.setAttribute("aria-label", `Remove ${label} filter`);
+    const text = document.createElement("span");
+    text.textContent = label;
+    const icon = svgElement("svg", {
+      viewBox: "0 0 12 12",
+      "aria-hidden": "true",
+      focusable: "false"
+    });
+    icon.append(svgElement("path", { d: "m3 3 6 6m0-6L3 9" }));
+    button.append(text, icon);
+    return button;
+  }));
 }
 
 function renderMetrics(result) {
@@ -675,13 +797,13 @@ function comparisonValue(key, value) {
     return integerFormat.format(value);
   }
   if (key === "medianSalePrice") {
-    return money(value);
+    return comparisonCurrency.format(value);
   }
   if (key === "medianDaysOnMarket") {
-    return `${decimalFormat.format(value)} days`;
+    return `${decimalFormat.format(value)} ${value === 1 ? "day" : "days"}`;
   }
   if (key === "medianDistance") {
-    return `${decimalFormat.format(value)} miles`;
+    return `${decimalFormat.format(value)} ${value === 1 ? "mile" : "miles"}`;
   }
   if (key === "medianLivingArea") {
     return `${decimalFormat.format(value)} sq ft`;
@@ -703,13 +825,31 @@ function comparisonDifference(key, first, second, firstName, secondName) {
   const percent = second === 0
     ? ""
     : ` (${comparisonDecimal.format((difference / Math.abs(second)) * 100)}% relative to ${secondName})`;
-  const unit = key === "sales" ? " sales" : "";
+  const unit = key === "sales" ? (difference === 1 ? " sale" : " sales") : "";
   return `${higherName} is higher than ${lowerName} by ${comparisonValue(key, difference)}${unit}${percent}.`;
 }
 
 function renderComparison(rows, filters, state, bounds) {
   const comparison = calculateExploreMarketComparison(
     rows, filters, state.mode, state.locationA, state.locationB, bounds
+  );
+  const locations = element("comparison-locations");
+  locations.replaceChildren(
+    ...[comparison.locationA, comparison.locationB].map((market, index) => {
+      const card = document.createElement("article");
+      card.className = `comparison-location${index === 1 ? " comparison-location--second" : ""}`;
+      const name = document.createElement("strong");
+      name.className = "comparison-location-name";
+      name.textContent = market.location;
+      const price = document.createElement("span");
+      price.className = "comparison-location-price";
+      price.textContent = comparisonValue("medianSalePrice", market.medianSalePrice);
+      const detail = document.createElement("p");
+      detail.className = "comparison-location-meta";
+      detail.textContent = `${integerFormat.format(market.sales)} matching valid-price sales`;
+      card.append(name, price, detail);
+      return card;
+    })
   );
   const container = element("comparison-results");
   const fragment = document.createDocumentFragment();
@@ -736,16 +876,17 @@ function renderComparison(rows, filters, state, bounds) {
         const value = document.createElement("strong");
         value.textContent = comparisonValue(key, market[key]);
         valueLabel.append(name, value);
-        const track = document.createElement("div");
-        track.className = "comparison-bar-track";
-        track.setAttribute("aria-hidden", "true");
-        const bar = document.createElement("div");
-        bar.className = `comparison-bar${position === "second" ? " comparison-bar--second" : ""}`;
-        bar.style.width = Number.isFinite(market[key]) && maximum > 0
-          ? `${(market[key] / maximum) * 100}%`
-          : "0%";
-        track.append(bar);
-        row.append(valueLabel, track);
+        row.append(valueLabel);
+        if (Number.isFinite(market[key])) {
+          const track = document.createElement("div");
+          track.className = "comparison-bar-track";
+          track.setAttribute("aria-hidden", "true");
+          const bar = document.createElement("div");
+          bar.className = `comparison-bar${position === "second" ? " comparison-bar--second" : ""}`;
+          bar.style.width = maximum > 0 ? `${(market[key] / maximum) * 100}%` : "0%";
+          track.append(bar);
+          row.append(track);
+        }
         card.append(row);
       });
     const difference = document.createElement("p");
@@ -965,9 +1106,18 @@ function initializeFallbackMap(mapElement, cities, chooseCity) {
     svg.append(marker);
     markers.set(city.cityLabel, {
       setStyle(style) {
-        marker.classList.toggle("is-selected", style.fillColor === "#e58b45");
+        marker.classList.toggle(
+          "is-selected",
+          style.fillColor === atlasColor("--color-terracotta")
+        );
       },
       setPopupContent(content) {
+        const detail = [...content.querySelectorAll("strong, p")]
+          .map((node) => node.textContent.trim())
+          .filter(Boolean);
+        title.textContent = detail.join(". ");
+      },
+      setTooltipContent(content) {
         const detail = [...content.querySelectorAll("strong, p")]
           .map((node) => node.textContent.trim())
           .filter(Boolean);
@@ -1074,42 +1224,86 @@ function initializeFallbackMap(mapElement, cities, chooseCity) {
   };
 }
 
-function initializeExploreMap(data, chooseCity) {
+function initializeExploreMap(data, chooseCity, onTileFallback) {
   const cities = aggregateExploreMapCities(data.allRows, data.validPriceRows);
   addOptions(
     element("explore-map-city"),
     cities.map((city) => city.cityLabel),
     "No city selected"
   );
+  const mapState = {
+    cities,
+    markers: new Map(),
+    map: null,
+    available: true,
+    fallback: false,
+    tileUnavailable: false
+  };
   if (!window.L) {
     const fallback = initializeFallbackMap(
       element("explore-map"), cities, chooseCity
     );
-    fallback.fallback = true;
-    return fallback;
+    return Object.assign(mapState, fallback, { fallback: true });
   }
 
   const map = window.L.map("explore-map", {
     scrollWheelZoom: true,
     touchZoom: true,
     dragging: true,
-    keyboard: true
+    keyboard: true,
+    zoomControl: false
   }).setView([39, -96], 4);
-  window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  const tileLayer = window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(map);
+  });
+  const fallbackToVectorMap = () => {
+    if (mapState.fallback) {
+      return;
+    }
+    window.clearTimeout(tileFallbackTimer);
+    map.remove();
+    const fallback = initializeFallbackMap(
+      element("explore-map"), cities, chooseCity
+    );
+    mapState.markers = fallback.markers;
+    mapState.map = null;
+    mapState.zoomIn = fallback.zoomIn;
+    mapState.zoomOut = fallback.zoomOut;
+    mapState.resetView = fallback.resetView;
+    mapState.fallback = true;
+    mapState.tileUnavailable = true;
+    onTileFallback?.();
+  };
+  let tileErrors = 0;
+  const tileFallbackTimer = window.setTimeout(fallbackToVectorMap, 8000);
+  tileLayer.on("tileerror", () => {
+    tileErrors += 1;
+    if (tileErrors >= 2) {
+      fallbackToVectorMap();
+    }
+  });
+  tileLayer.on("load", () => {
+    if (tileErrors === 0) {
+      window.clearTimeout(tileFallbackTimer);
+    }
+  });
+  tileLayer.addTo(map);
   const markers = new Map();
   cities.forEach((city) => {
     const marker = window.L.circleMarker([city.latitude, city.longitude], {
       radius: 7,
-      color: "#ffffff",
+      color: atlasColor("--color-white"),
       weight: 2,
-      fillColor: "#287d76",
+      fillColor: atlasColor("--color-teal"),
       fillOpacity: 0.9,
       bubblingMouseEvents: false
     }).addTo(map);
-    marker.bindTooltip(city.cityLabel, { direction: "top" });
+    marker.bindTooltip(makeMapPopup(city, city), {
+      direction: "top",
+      sticky: true,
+      className: "atlas-map-tooltip"
+    });
     marker.bindPopup(makeMapPopup(city, city));
     marker.on("click", () => chooseCity(city.cityLabel));
     marker.on("add", () => {
@@ -1136,16 +1330,13 @@ function initializeExploreMap(data, chooseCity) {
     }
     markers.set(city.cityLabel, marker);
   });
+  mapState.markers = markers;
+  mapState.map = map;
+  mapState.zoomIn = () => map.zoomIn();
+  mapState.zoomOut = () => map.zoomOut();
+  mapState.resetView = () => map.setView([39, -96], 4);
   requestAnimationFrame(() => map.invalidateSize());
-  return {
-    cities,
-    markers,
-    map,
-    available: true,
-    zoomIn: () => map.zoomIn(),
-    zoomOut: () => map.zoomOut(),
-    resetView: () => map.setView([39, -96], 4)
-  };
+  return mapState;
 }
 
 function refreshExploreMap(mapState, filters, rows, bounds) {
@@ -1163,9 +1354,22 @@ function refreshExploreMap(mapState, filters, rows, bounds) {
     const matching = matchingByCity.get(city.cityLabel) ?? null;
     if (marker) {
       marker.setStyle(selected
-        ? { radius: 9, color: "#a74e1d", fillColor: "#e58b45", weight: 3, fillOpacity: 1 }
-        : { radius: 7, color: "#ffffff", fillColor: "#287d76", weight: 2, fillOpacity: 0.9 });
+        ? {
+          radius: 9,
+          color: atlasColor("--color-terracotta-dark"),
+          fillColor: atlasColor("--color-terracotta"),
+          weight: 3,
+          fillOpacity: 1
+        }
+        : {
+          radius: 7,
+          color: atlasColor("--color-white"),
+          fillColor: atlasColor("--color-teal"),
+          weight: 2,
+          fillOpacity: 0.9
+        });
       marker.setPopupContent(makeMapPopup(city, matching));
+      marker.setTooltipContent(makeMapPopup(city, matching));
       const markerElement = marker.getElement();
       if (markerElement) {
         markerElement.setAttribute(
@@ -1201,9 +1405,12 @@ function refreshExploreMap(mapState, filters, rows, bounds) {
   } else {
     message = "No city or campus area is selected. Choose a map marker or city.";
   }
-  status.textContent = mapState.available
-    ? message
-    : `The map could not be loaded; use the city selector. ${message}`;
+  const mapNotice = mapState.tileUnavailable
+    ? "Map tiles did not load, so the built-in interactive map is shown. "
+    : mapState.fallback
+      ? "Using the built-in interactive map. "
+      : "";
+  status.textContent = `${mapNotice}${message}`;
 }
 
 function formatResultValue(key, value) {
@@ -1398,6 +1605,7 @@ export function initializeExploreDashboard(data) {
   );
   configureComparisonControls(rows, comparisonState);
   let latestResults;
+  let lastValidFilters;
   let mapState;
   let sortState = { key: "medianSalePrice", direction: "desc" };
 
@@ -1406,12 +1614,14 @@ export function initializeExploreDashboard(data) {
     if (!validateFilters(filters, bounds)) {
       return;
     }
+    lastValidFilters = filters;
     latestResults = calculateExploreResults(rows, filters, bounds);
     renderResults(latestResults);
     renderResultsTable(latestResults.rows, sortState);
     renderComparison(rows, filters, comparisonState, bounds);
     refreshExploreMap(mapState, filters, rows, bounds);
     updateActiveFields(filters, bounds);
+    renderActiveFilters(filters, bounds);
     writeUrlState(filters, bounds, comparisonState);
   }
 
@@ -1444,7 +1654,24 @@ export function initializeExploreDashboard(data) {
     }
   }
 
-  mapState = initializeExploreMap(data, chooseMapCity);
+  element("explore-active-filters").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-filter-chip]");
+    if (!button || !lastValidFilters) {
+      return;
+    }
+    const filters = clearExploreFilter(
+      lastValidFilters, button.dataset.filterChip, bounds
+    );
+    setSelectValues(filters, rows);
+    element("explore-minimum-price").value = String(filters.minimumPrice);
+    element("explore-maximum-price").value = String(filters.maximumPrice);
+    setRangePair("explore-distance", filters.minimumDistance,
+      filters.maximumDistance, bounds.distance, 0.1);
+    setRangePair("explore-living-area", filters.minimumLivingArea,
+      filters.maximumLivingArea, bounds.livingArea, 1);
+    update();
+  });
+  mapState = initializeExploreMap(data, chooseMapCity, update);
   element("explore-map-zoom-in").addEventListener("click", () => mapState.zoomIn());
   element("explore-map-zoom-out").addEventListener("click", () => mapState.zoomOut());
   element("explore-map-reset-view").addEventListener(

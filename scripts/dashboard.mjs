@@ -164,6 +164,8 @@ function renderChart(results) {
     bar.title =
       `${result.cityLabel}: median sale price ${formatCurrency(result.medianSalePrice)} ` +
       `from ${result.sales.toLocaleString("en-US")} valid-price sales`;
+    bar.tabIndex = 0;
+    bar.setAttribute("role", "img");
     bar.setAttribute("aria-label", bar.title);
     track.append(bar);
 
@@ -193,6 +195,10 @@ function formatPercent(value, digits = 1) {
   }).format(value) + "%";
 }
 
+function formatSignedPercent(value, digits = 1) {
+  return `${value > 0 ? "+" : ""}${formatPercent(value, digits)}`;
+}
+
 function formatDays(value) {
   return new Intl.NumberFormat("en-US", {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 1,
@@ -218,13 +224,17 @@ function svgElement(name, attributes = {}, text = null) {
 
 function addSvgTitle(element, text) {
   element.append(svgElement("title", {}, text));
+  element.setAttribute("role", "img");
+  element.setAttribute("tabindex", "0");
+  element.setAttribute("focusable", "true");
+  element.setAttribute("aria-label", text);
 }
 
 function renderSvg(containerId, width, height, label, content) {
   const svg = svgElement("svg", {
     class: "analysis-chart",
     viewBox: `0 0 ${width} ${height}`,
-    role: "img",
+    role: "group",
     "aria-label": label
   });
   svg.append(svgElement("title", {}, label));
@@ -377,10 +387,10 @@ function renderQ3(rows) {
   renderSvg("q3-chart", width, height, "Slope chart of city mean-price ranks before and after the price rule", (svg) => {
     svg.append(svgElement("text", {
       x: xStart, y: 25, "text-anchor": "middle", class: "axis-label"
-    }, "ALL ROWS · RANK"));
+    }, compact ? "ALL ROWS" : "ALL ROWS · RANK"));
     svg.append(svgElement("text", {
       x: xEnd, y: 25, "text-anchor": "middle", class: "axis-label"
-    }, "VALID PRICE · RANK"));
+    }, compact ? "VALID PRICE" : "VALID PRICE · RANK"));
 
     rows.forEach((row) => {
       const y1 = yForRank(row.allRowsRank);
@@ -399,11 +409,13 @@ function renderQ3(rows) {
         `${row.validPriceMean === null ? "not available" : formatWholeCurrency(row.validPriceMean)}`);
       svg.append(line);
       svg.append(svgElement("circle", {
-        cx: xStart, cy: y1, r: 4, fill: changed ? "#e58b45" : "#287d76"
+        cx: xStart, cy: y1, r: 4,
+        fill: changed ? "var(--color-terracotta)" : "var(--color-teal)"
       }));
       if (row.validPriceRank !== null) {
         svg.append(svgElement("circle", {
-          cx: xEnd, cy: y2, r: 4, fill: changed ? "#e58b45" : "#287d76"
+          cx: xEnd, cy: y2, r: 4,
+          fill: changed ? "var(--color-terracotta)" : "var(--color-teal)"
         }));
       }
       svg.append(svgElement("text", {
@@ -498,7 +510,7 @@ function renderQ4(rows) {
         y: compact ? y + 39 : y + 5,
         "text-anchor": compact ? "end" : positive ? "start" : "end",
         class: isAnswer ? "value-label answer-label" : "value-label"
-      }, formatPercent(row.changePercent)));
+      }, formatSignedPercent(row.changePercent)));
     });
   });
 }
@@ -524,9 +536,9 @@ function renderQ5(rows) {
   const containerWidth = chartContainerWidth("q5-chart", 1120);
   const compact = containerWidth < 1000;
   const width = compact ? containerWidth : 1120;
-  const rowHeight = compact ? 46 : 42;
+  const rowHeight = compact ? 56 : 42;
   const top = 34;
-  const height = sorted.length * rowHeight + 70;
+  const height = sorted.length * rowHeight + 78;
   const xStart = compact ? 8 : 360;
   const xEnd = compact ? width - 8 : 1000;
   const maxDays = Math.max(...valid.map((row) => row.medianDays), 1);
@@ -537,7 +549,7 @@ function renderQ5(rows) {
       const slowestArea = slowestNames.has(row.university);
       if (Number.isFinite(row.medianDays)) {
         const bar = svgElement("rect", {
-          x: xStart, y: compact ? y + 11 : y - 10,
+          x: xStart, y: compact ? y + 12 : y - 10,
           width: Math.max((row.medianDays / maxDays) * (xEnd - xStart), 1),
           height: compact ? 14 : 20,
           rx: 4,
@@ -553,11 +565,15 @@ function renderQ5(rows) {
       }, row.university));
       svg.append(svgElement("text", {
         x: compact ? width - 8 : xEnd + 10,
-        y: y + 5,
+        y: compact ? y + 39 : y + 5,
         "text-anchor": compact ? "end" : "start",
         class: "value-label"
       }, Number.isFinite(row.medianDays) ? `${formatDays(row.medianDays)} days` : "No data"));
     });
+    svg.append(svgElement("text", {
+      x: (xStart + xEnd) / 2, y: height - 8,
+      "text-anchor": "middle", class: "axis-label"
+    }, "Median days on market (days)"));
   });
 }
 
@@ -582,9 +598,9 @@ function renderQ6(rows) {
   const containerWidth = chartContainerWidth("q6-chart", 1120);
   const compact = containerWidth < 1000;
   const width = compact ? containerWidth : 1120;
-  const rowHeight = compact ? 46 : 42;
+  const rowHeight = compact ? 56 : 42;
   const top = 34;
-  const height = sorted.length * rowHeight + 70;
+  const height = sorted.length * rowHeight + 78;
   const xStart = compact ? 8 : 360;
   const xEnd = compact ? width - 8 : 1000;
   const maxBurden = Math.max(...valid.map((row) => row.taxBurdenPercent), 1);
@@ -594,7 +610,7 @@ function renderQ6(rows) {
       const highlighted = highestNames.has(row.university) || lowestNames.has(row.university);
       if (Number.isFinite(row.taxBurdenPercent)) {
         const bar = svgElement("rect", {
-          x: xStart, y: compact ? y + 11 : y - 10,
+          x: xStart, y: compact ? y + 12 : y - 10,
           width: Math.max((row.taxBurdenPercent / maxBurden) * (xEnd - xStart), 1),
           height: compact ? 14 : 20,
           rx: 4,
@@ -611,13 +627,17 @@ function renderQ6(rows) {
       }, row.university));
       svg.append(svgElement("text", {
         x: compact ? width - 8 : xEnd + 10,
-        y: y + 5,
+        y: compact ? y + 39 : y + 5,
         "text-anchor": compact ? "end" : "start",
         class: "value-label"
       }, Number.isFinite(row.taxBurdenPercent)
         ? formatPercent(row.taxBurdenPercent, 2)
         : "No eligible sales"));
     });
+    svg.append(svgElement("text", {
+      x: (xStart + xEnd) / 2, y: height - 8,
+      "text-anchor": "middle", class: "axis-label"
+    }, "Tax burden (% of sale price)"));
   });
 }
 
