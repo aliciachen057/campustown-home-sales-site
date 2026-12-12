@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#182D3B">
   <title>Campus Housing Atlas | College-Town Housing Markets</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script src="scripts/theme.js"></script>
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
   <style>
     @font-face {
@@ -859,7 +860,7 @@
       background: #f8fafc;
     }
 
-    .comparison-metric h4 {
+    .dashboard .comparison-metric h3 {
       margin: 0 0 0.65rem;
       color: #33425c;
       font-size: 0.9rem;
@@ -1906,7 +1907,7 @@
       background: var(--color-surface-soft);
     }
 
-    .comparison-metric h4 {
+    .dashboard .comparison-metric h3 {
       color: var(--color-navy);
     }
 
@@ -2610,6 +2611,188 @@
       }
     }
 
+    .skip-link {
+      position: fixed;
+      z-index: 1000;
+      top: 0.5rem;
+      left: 0.5rem;
+      padding: 0.7rem 1rem;
+      transform: translateY(-200%);
+      border-radius: 0.4rem;
+      background: var(--color-white);
+      color: var(--color-navy);
+      font-weight: 700;
+    }
+
+    .skip-link:focus {
+      transform: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .theme-toggle {
+      display: inline-grid;
+      width: 2.75rem;
+      height: 2.75rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--color-control-border);
+      border-radius: 0.55rem;
+      background: var(--color-white);
+      color: var(--color-navy);
+      cursor: pointer;
+    }
+
+    .theme-toggle svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .explore-metric-detail,
+    .explore-chart-description,
+    .comparison-difference { color: var(--color-muted); }
+    .explore-button--secondary:hover {
+      background: var(--color-surface-soft);
+      color: var(--color-teal-dark);
+    }
+
+    [data-theme="light"] .theme-icon-sun,
+    [data-theme="dark"] .theme-icon-moon {
+      display: none;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --color-navy: #F7F5EF;
+      --color-teal: #78C4B5;
+      --color-teal-dark: #9BD9CD;
+      --color-terracotta: #E49A6D;
+      --color-terracotta-dark: #F3B894;
+      --color-ivory: #101C26;
+      --color-white: #203542;
+      --color-text: #F0F3F2;
+      --color-muted: #C0CFD5;
+      --color-border: #526B76;
+      --color-surface-soft: #293F4B;
+      --color-control-border: #78909A;
+      --color-chart-grid: #526B76;
+      --color-chart-neutral: #9FB1B7;
+      --color-chart-negative: #A7B4C0;
+      --color-map-land: #344D54;
+      --color-map-outline: #A5B9BC;
+      --color-map-grid: #718C94;
+      --color-map-connector: #C0CFD5;
+      --color-map-anchor: #F7F5EF;
+      --shadow-card: 0 0.65rem 1.8rem rgb(0 0 0 / 22%);
+    }
+
+    [data-theme="dark"] .site-header { background: rgb(16 28 38 / 97%); }
+    [data-theme="dark"] .hero,
+    [data-theme="dark"] footer { background: #152B36; color: #E2E9E8; }
+    [data-theme="dark"] .hero h1,
+    [data-theme="dark"] .hero-button--secondary,
+    [data-theme="dark"] .hero-stat dd,
+    [data-theme="dark"] .footer-brand,
+    [data-theme="dark"] .footer-links a { color: #F7F5EF; }
+    [data-theme="dark"] .hero-button:not(.hero-button--secondary),
+    [data-theme="dark"] .explore-button:not(.explore-button--secondary) {
+      background: var(--color-teal);
+      border-color: var(--color-teal);
+      color: #101C26;
+    }
+    [data-theme="dark"] .hero-button:not(.hero-button--secondary):hover,
+    [data-theme="dark"] .explore-button:not(.explore-button--secondary):hover {
+      background: #A7E0D5;
+      border-color: #A7E0D5;
+    }
+    [data-theme="dark"] .question-number { background: #42636B; color: #FFF; }
+    [data-theme="dark"] .note { background: #493C32; color: #F8E2D2; }
+    [data-theme="dark"] .city-picker,
+    [data-theme="dark"] .metric,
+    [data-theme="dark"] .explore-map-controls { background: var(--color-surface-soft); border-color: var(--color-border); }
+    [data-theme="dark"] input:not([type="range"]),
+    [data-theme="dark"] select,
+    [data-theme="dark"] .map-zoom-controls button {
+      background: #152B36;
+      border-color: var(--color-control-border);
+      color: var(--color-text);
+    }
+    [data-theme="dark"] .city-label,
+    [data-theme="dark"] .bar-value,
+    [data-theme="dark"] .city-picker label,
+    [data-theme="dark"] .comparison-market-label strong,
+    [data-theme="dark"] .results-table { color: var(--color-text); }
+    [data-theme="dark"] .chart-axis,
+    [data-theme="dark"] .chart-legend,
+    [data-theme="dark"] .summary,
+    [data-theme="dark"] .explore-metric-detail,
+    [data-theme="dark"] .explore-chart-description,
+    [data-theme="dark"] .map-legend,
+    [data-theme="dark"] .map-message,
+    [data-theme="dark"] .comparison-market-label,
+    [data-theme="dark"] .comparison-difference,
+    [data-theme="dark"] .explore-link-status,
+    [data-theme="dark"] .results-status,
+    [data-theme="dark"] .mobile-cell-label,
+    [data-theme="dark"] .status { color: var(--color-muted); }
+    [data-theme="dark"] .explore-map-controls label { color: var(--color-text); }
+    [data-theme="dark"] .error,
+    [data-theme="dark"] .explore-validation { color: #FFB6A8; }
+    [data-theme="dark"] .bar-track,
+    [data-theme="dark"] .comparison-bar-track { background: #425B66; }
+    [data-theme="dark"] .explore-field.is-active {
+      background: #34554F;
+      box-shadow: 0 0 0 0.4rem #34554F;
+    }
+    [data-theme="dark"] .filter-chip { background: #34554F; border-color: #78C4B5; }
+    [data-theme="dark"] .filter-chip:hover { background: #42685F; }
+    [data-theme="dark"] .results-table tbody tr:nth-child(even) { background: #293F4B; }
+    [data-theme="dark"] .results-table tbody tr:hover { background: #34554F; }
+    [data-theme="dark"] #explore-map { background: #263E4B; }
+    [data-theme="dark"] .leaflet-popup-content-wrapper,
+    [data-theme="dark"] .leaflet-popup-tip,
+    [data-theme="dark"] .leaflet-tooltip,
+    [data-theme="dark"] .leaflet-control-attribution {
+      background: var(--color-white);
+      color: var(--color-text);
+    }
+    [data-theme="dark"] .leaflet-tooltip-top::before { border-top-color: var(--color-white); }
+    [data-theme="dark"] .leaflet-control-attribution a { color: var(--color-teal-dark); }
+    [data-theme="dark"] .fallback-map-marker:focus-visible .fallback-map-marker-dot,
+    [data-theme="dark"] .leaflet-interactive:focus-visible { stroke: #FFF; outline-color: #FFF; }
+
+    input:focus-visible,
+    select:focus-visible,
+    [data-theme="dark"] input:focus-visible,
+    [data-theme="dark"] select:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 700px) {
+      .site-header-inner { gap: 0.25rem; }
+      .header-actions { gap: 0.25rem; }
+      .site-header .brand { min-width: 0; font-size: 0.8rem; }
+      .site-header .brand span { line-height: 1.15; }
+      .theme-toggle { width: 2.5rem; height: 2.5rem; }
+    }
+
+    @media (max-width: 400px) {
+      .explore-filter-group--price .explore-filter-group-grid,
+      .explore-range-pair { grid-template-columns: minmax(0, 1fr); }
+      .city-label { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+      .explore-chart-card { padding: 0.65rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -2620,11 +2803,14 @@
       *::after {
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
       }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="site-header-inner">
       <a class="brand" href="#overview" aria-label="Campus Housing Atlas home"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5c-8.1 0-14.5 6.3-14.5 14.1C5.5 27.1 20 37 20 37s14.5-9.9 14.5-19.4C34.5 9.8 28.1 3.5 20 3.5Z" fill="currentColor"/><path d="m11.5 18.4 8.5-7 8.5 7v11.2H11.5V18.4Z" fill="#F7F5EF"/><path d="M17 29.5v-8h6v8" fill="none" stroke="#182D3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg><span>Campus Housing Atlas</span></a>
@@ -2634,6 +2820,11 @@
         <a href="#compare">Compare</a>
         <a href="#market-analysis">Market Analysis</a>
       </nav>
+      <div class="header-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
+        <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+        <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg>
+      </button>
       <details class="mobile-nav">
         <summary><span>Menu</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
         <nav class="mobile-nav-links" aria-label="Mobile navigation">
@@ -2643,8 +2834,10 @@
           <a href="#market-analysis">Market Analysis</a>
         </nav>
       </details>
+      </div>
     </div>
   </header>
+  <p id="theme-status" class="visually-hidden" role="status"></p>
 
   <section id="overview" class="hero" aria-labelledby="hero-title">
     <div class="hero-inner">
@@ -2666,7 +2859,7 @@
     </div>
   </section>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section id="explore" class="dashboard explore-dashboard" aria-labelledby="explore-title" aria-busy="true">
       <div class="chart-heading">
         <h2 id="explore-title">Explore the Housing Market</h2>
