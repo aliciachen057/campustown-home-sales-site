@@ -1,7 +1,13 @@
 # Scripts
 
-Scripts that make data files for the site go here. An example is a script that writes a small JSON summary from `data/college_town_home_sales.csv`, so the site doesn't have to load the full 9 MB file.
+`data_processing.mjs` contains reusable browser-side CSV parsing, row preparation,
+price-range filtering, date derivation, summary statistics, and grouping helpers.
+It preserves the original CSV fields as text and keeps both `allRows` and
+`validPriceRows` available to the dashboard. Use it for future question analyses
+instead of duplicating data-cleaning or statistical logic.
 
-If the site reads a file that a script made, commit both the script and the file it makes. Say in the main README how to run the script, so anyone can rerun it and get the same file.
+`dashboard.mjs` loads the source CSV using a relative path and renders Q1. The
+site runs directly from the repository root on GitHub Pages; no build step or
+generated dataset is required.
 
-Unless you switch to a framework that needs a build step (and update `.github/workflows/pages.yml` to match), the site must work as committed: GitHub Pages publishes the files as they are.
+Run the focused processing tests with `node --test scripts/data_processing.test.mjs`.
