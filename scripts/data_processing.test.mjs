@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  calculateQuestionResults,
   calculateDaysOnMarket,
   findTiedHighest,
   maximum,
@@ -82,4 +83,151 @@ test("days on market uses both valid ISO dates and preserves negative difference
   assert.equal(calculateDaysOnMarket("2025-03-02", "2025-03-01"), -1);
   assert.equal(calculateDaysOnMarket("2025-02-30", "2025-03-01"), null);
   assert.equal(calculateDaysOnMarket("", "2025-03-01"), null);
+});
+
+test("Q2 compares every sale by city and state without applying the price rule", () => {
+  const { allRows, validPriceRows } = prepareDataset([
+    { city: "Same", state: "AA", sale_price: "10000", university: "Campus A" },
+    { city: "Same", state: "AA", sale_price: "90000", university: "Campus A" },
+    { city: "Same", state: "BB", sale_price: "20000", university: "Campus B" }
+  ]);
+  const { q2 } = calculateQuestionResults({ allRows, validPriceRows });
+
+  assert.deepEqual(q2, [
+    {
+      cityLabel: "Same, AA", meanPrice: 50000, medianPrice: 50000, gapPercent: 0,
+      maximumPrice: 90000, sales: 2
+    },
+    {
+      cityLabel: "Same, BB", meanPrice: 20000, medianPrice: 20000, gapPercent: 0,
+      maximumPrice: 20000, sales: 1
+    }
+  ]);
+});
+
+test("Q3 ranks all rows and valid-price rows separately, retaining inclusive bounds", () => {
+  const { allRows, validPriceRows } = prepareDataset([
+    { city: "Alpha", state: "AA", sale_price: "10000", university: "Campus A" },
+    { city: "Alpha", state: "AA", sale_price: "8100000", university: "Campus A" },
+    { city: "Beta", state: "BB", sale_price: "100000", university: "Campus B" },
+    { city: "Beta", state: "BB", sale_price: "100000", university: "Campus B" },
+    { city: "Gamma", state: "CC", sale_price: "5000000", university: "Campus C" },
+    { city: "Outside", state: "DD", sale_price: "9999", university: "Campus D" },
+    { city: "Outside", state: "DD", sale_price: "5000001", university: "Campus D" }
+  ]);
+  const { q3 } = calculateQuestionResults({ allRows, validPriceRows });
+
+  assert.equal(validPriceRows.length, 4);
+  assert.deepEqual(q3.map((city) => [
+    city.cityLabel, city.allRowsRank, city.validPriceRank
+  ]), [
+    ["Gamma, CC", 1, 1],
+    ["Alpha, AA", 2, 3],
+    ["Outside, DD", 3, null],
+    ["Beta, BB", 4, 2]
+  ]);
+});
+
+test("Q4 derives sale years and calculates campus median-price change", () => {
+  const { allRows, validPriceRows } = prepareDataset([
+    { city: "A", state: "AA", university: "Campus A", sale_price: "10000",
+      sale_date: "2024-01-01" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "20000",
+      sale_date: "2024-02-01" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "30000",
+      sale_date: "2025-01-01" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "50000",
+      sale_date: "2025-02-01" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "9000",
+      sale_date: "2025-03-01" },
+    { city: "B", state: "BB", university: "Campus B", sale_price: "30000",
+      sale_date: "2024-03-01" }
+  ]);
+  const { q4 } = calculateQuestionResults({ allRows, validPriceRows });
+
+  assert.deepEqual(q4, [{
+    university: "Campus A",
+    median2024: 15000,
+    median2025: 40000,
+    changePercent: (25000 / 15000) * 100
+  }, {
+    university: "Campus B",
+    median2024: 30000,
+    median2025: null,
+    changePercent: null
+  }]);
+});
+
+test("Q5 omits missing dates but keeps legitimate zero-day sales", () => {
+  const { allRows, validPriceRows } = prepareDataset([
+    { city: "A", state: "AA", university: "Campus A", sale_price: "10000",
+      list_date: "2025-01-01", contract_date: "2025-01-01" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "20000",
+      list_date: "2025-01-01", contract_date: "2025-01-05" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "30000",
+      list_date: "", contract_date: "2025-01-10" },
+    { city: "B", state: "BB", university: "Campus B", sale_price: "40000",
+      list_date: "", contract_date: "" }
+  ]);
+  const { q5 } = calculateQuestionResults({ allRows, validPriceRows });
+
+  assert.deepEqual(q5, [
+    { university: "Campus A", medianDays: 2, sales: 2 },
+    { university: "Campus B", medianDays: null, sales: 0 }
+  ]);
+});
+
+test("Q6 sums only records with positive tax below ten percent of price", () => {
+  const { allRows, validPriceRows } = prepareDataset([
+    { city: "A", state: "AA", university: "Campus A", sale_price: "10000",
+      tax_annual_amount: "999" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "5000000",
+      tax_annual_amount: "499999" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "40000",
+      tax_annual_amount: "4000" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "10000",
+      tax_annual_amount: "0" },
+    { city: "A", state: "AA", university: "Campus A", sale_price: "10000",
+      tax_annual_amount: "1000" },
+    { city: "B", state: "BB", university: "Campus B", sale_price: "100000",
+      tax_annual_amount: "0" }
+  ]);
+  const { q6 } = calculateQuestionResults({ allRows, validPriceRows });
+
+  assert.deepEqual(q6, [{
+    university: "Campus A",
+    totalTax: 500998,
+    totalSalePrice: 5010000,
+    taxBurdenPercent: (500998 / 5010000) * 100,
+    sales: 2
+  }, {
+    university: "Campus B",
+    totalTax: 0,
+    totalSalePrice: 0,
+    taxBurdenPercent: null,
+    sales: 0
+  }]);
+});
+
+test("Q2-Q6 remain based on the full prepared datasets, not the selected city", () => {
+  const prepared = prepareDataset([
+    { city: "Alpha", state: "AA", university: "Campus A", sale_price: "10000",
+      sale_date: "2024-01-01", list_date: "2024-01-01", contract_date: "2024-01-02",
+      tax_annual_amount: "100" },
+    { city: "Beta", state: "BB", university: "Campus B", sale_price: "20000",
+      sale_date: "2025-01-01", list_date: "2025-01-01", contract_date: "2025-01-03",
+      tax_annual_amount: "200" }
+  ]);
+  const resultsBeforeSelection = calculateQuestionResults(prepared);
+  const q1DetailRows = prepared.validPriceRows
+    .filter((row) => row.cityLabel === "Alpha, AA");
+  assert.equal(q1DetailRows.length, 1);
+
+  assert.deepEqual(calculateQuestionResults(prepared), resultsBeforeSelection);
+  assert.deepEqual(resultsBeforeSelection.q2.map((city) => city.cityLabel),
+    ["Alpha, AA", "Beta, BB"]);
+  assert.equal(resultsBeforeSelection.q3.length, 2);
+  assert.equal(resultsBeforeSelection.q4.length, 2);
+  assert.equal(resultsBeforeSelection.q5.length, 2);
+  assert.equal(resultsBeforeSelection.q6.length, 2);
 });

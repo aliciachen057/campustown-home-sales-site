@@ -29,3 +29,138 @@ Copy this outline for each entry:
 - **Asked:** "For this first round, focus only on establishing a reliable data-processing foundation and completing Q1."
 - **Agent produced:** Added reusable browser-side parsing, row preparation, valid-price filtering, date derivations, descriptive statistics, grouping and tie detection. Updated Q1 to use every sale priced from $10,000 through $5,000,000, inclusive, and show all city medians in descending order with tied leaders highlighted.
 - **Checked or changed:** Independently recalculated the dataset with Python and SQLite: 35,442 original records; 35,371 valid-price records; 18 cities; 11 campus areas; Davis, CA leads at $889,000. Confirmed 40 prices below $10,000, 31 above $5,000,000, no missing sale prices or duplicate listing IDs, 6,180 missing list dates, 6,528 missing contract dates and 6 missing sale dates. Retained all 66 rows across 16 repeated-address groups. Added automated processing tests and documented how to run them.
+
+## 2026-12-12: Implement Q2 through Q6
+
+- **Asked:**
+
+```text
+Continue developing my BDI 475 College Town Home Sales final project using the current main branch.
+
+Round 1 established the data-processing foundation and completed Q1. Review AGENTS.md, AGENT_LOG.md, docs/data_description_sheet.md, and the existing implementation before making changes.
+
+For this round, implement Q2 through Q6. Preserve the existing Q1 functionality, reuse the data-processing functions from Round 1, and do not modify the original dataset.
+
+General requirements
+
+Each question must have its own clearly labeled section.
+
+Each section must include a written answer stating exact numerical results and a chart that shows the answer.
+
+Calculate all answers directly from the dataset rather than hardcoding them.
+
+Q1 through Q6 must remain unaffected by visitor filters.
+
+Identify cities using city and state together.
+
+Identify campus areas using the university column.
+
+Report all ties.
+
+Use unrounded values for calculations and rankings.
+
+Format prices as whole dollars and other results to an appropriate number of decimal places.
+
+Apply the inclusive $10,000–$5,000,000 price rule unless explicitly instructed otherwise.
+
+Q2: Mean versus median sale price
+
+Using all rows, without applying the price rule, determine which city's mean sale price is furthest above its median as a percentage of the median.
+
+Calculate the gap as:
+
+(mean sale price − median sale price) / median sale price × 100
+
+Show the mean and median sale price of every city. Identify the city with the largest percentage gap and provide a one- or two-sentence explanation supported by the actual data about what causes the gap.
+
+Use a horizontal dumbbell chart to compare mean and median prices for all 18 cities. Include the percentage gaps in labels or tooltips and highlight the winning city.
+
+Q3: Changes in city rankings
+
+Rank all 18 cities by mean sale price twice:
+
+Using all rows without the price rule.
+
+Using only sales between $10,000 and $5,000,000, inclusive.
+
+Rank 1 represents the highest mean sale price.
+
+Identify every city that changes rank, its original rank, its new rank, and how many positions it moves up or down.
+
+Use a slope chart to visualize the changes in rankings. Ensure city labels remain readable and provide exact ranks and mean prices through labels or tooltips.
+
+Q4: Changes in median sale price from 2024 to 2025
+
+For each of the 11 campus areas, calculate the percentage change in median sale price from 2024 to 2025 using the valid-price dataset.
+
+Derive the year from sale_date.
+
+Calculate percentage change as:
+
+(2025 median − 2024 median) / 2024 median × 100
+
+Identify the campus area with the largest increase and every campus area that experienced a decrease.
+
+Use a diverging horizontal bar chart with a visible zero reference line. Provide exact percentage changes and both years' median prices.
+
+Q5: Median days on market
+
+Calculate the median days on market for each of the 11 campus areas using the valid-price dataset.
+
+Days on market equals contract_date minus list_date, in days. Include only records with both dates present. Do not treat missing dates as zero, and retain legitimate zero-day sales.
+
+Identify the slowest and fastest campus areas and their exact median days on market.
+
+Use a horizontal bar chart, highlighting both the fastest and slowest campus areas.
+
+Q6: Property tax burden
+
+For each of the 11 campus areas, calculate total annual property tax as a percentage of total sale price.
+
+Include only rows satisfying both conditions:
+
+Sale price is between $10,000 and $5,000,000, inclusive.
+
+tax_annual_amount is greater than zero and strictly less than 10% of the sale price.
+
+Calculate:
+
+(sum of tax_annual_amount / sum of sale_price) × 100
+
+Both sums must use the same eligible records. Do not calculate the mean or median of individual property tax percentages.
+
+Identify the campus areas with the highest and lowest tax burdens.
+
+Use a horizontal bar chart with formatted percentages and highlight both the highest and lowest campus areas.
+
+Chart and design requirements
+
+Maintain consistent typography, colors, spacing, and styling with the existing website.
+
+Use descriptive chart titles, axis labels, formatted numbers, and readable tooltips.
+
+Highlight the answer cities or campus areas using an accent color and use quieter colors for other locations.
+
+Ensure charts remain readable on desktop and mobile devices.
+
+Use at least three distinct chart types across Q1–Q6: horizontal bar, dumbbell, and slope charts.
+
+Avoid overlapping or clipped labels.
+
+Do not substantially redesign the entire website yet.
+
+Verification
+
+Independently cross-check Q2–Q6 using Python or SQL. Report the complete calculated results for each question, not just the winning cities or campus areas.
+
+Add tests covering the calculation rules, missing dates, inclusive price boundaries, tax eligibility, ranking changes, and independence from visitor filters.
+
+Run all existing Round 1 tests to confirm there are no regressions. Test the website in a browser if possible.
+
+Do not implement Q7–Q10 or additional dashboard features during this round.
+
+Update AGENT_LOG.md and create a separate pull request with a descriptive title. Summarize the changes, numerical results, test results, and any limitations.
+```
+
+- **Agent produced:** Added reusable calculations for Q2-Q6, five chart sections (dumbbell, slope, diverging bar and horizontal bar charts), computed answers and tooltips, responsive chart scrolling, focused edge-case tests, and updated script documentation. Q1 remains intact, and no dataset files were changed.
+- **Checked or changed:** The first Q3/Q6 fixture expectations counted an out-of-range sale and a tax exactly at 10%; failing tests exposed those incorrect expectations, which were corrected. The first browser probe also used `select.options.at()`, unsupported in that browser context; it was rerun with indexed access. All 10 processing tests and JavaScript syntax/whitespace checks passed. Independently cross-checked all Q2-Q6 results with Python; desktop (1440px) and mobile (390px) browser checks showed all 18 cities and all 11 campus areas, no page-level horizontal overflow, no console errors, and unchanged Q2-Q6 answers after changing the Q1 city selection.

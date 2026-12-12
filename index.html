@@ -284,6 +284,123 @@
       line-height: 1.5;
     }
 
+    .chart-scroll {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding-bottom: 0.35rem;
+    }
+
+    .analysis-chart {
+      display: block;
+      width: 100%;
+      min-width: 1000px;
+      height: auto;
+      overflow: visible;
+      font-family: inherit;
+    }
+
+    .analysis-chart text {
+      fill: #33425c;
+      font-size: 14px;
+    }
+
+    .analysis-chart .axis-label {
+      fill: #66738a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .analysis-chart .grid-line {
+      stroke: #e6ebf2;
+      stroke-width: 1;
+    }
+
+    .analysis-chart .zero-line {
+      stroke: #59677d;
+      stroke-width: 2;
+    }
+
+    .analysis-chart .dumbbell-line,
+    .analysis-chart .slope-line {
+      stroke: #bdc9d8;
+      stroke-width: 2;
+    }
+
+    .analysis-chart .dumbbell-line.is-winner,
+    .analysis-chart .slope-line.is-changed {
+      stroke: #d97732;
+      stroke-width: 3;
+    }
+
+    .analysis-chart .mean-dot {
+      fill: #287d76;
+    }
+
+    .analysis-chart .median-dot {
+      fill: #fff;
+      stroke: #52657e;
+      stroke-width: 2.5;
+    }
+
+    .analysis-chart .mean-dot.is-winner,
+    .analysis-chart .median-dot.is-winner {
+      fill: #e58b45;
+      stroke: #a74e1d;
+    }
+
+    .analysis-chart .bar-positive {
+      fill: #4ba69a;
+    }
+
+    .analysis-chart .bar-negative {
+      fill: #7d8ca2;
+    }
+
+    .analysis-chart .bar-highlight {
+      fill: #e58b45;
+    }
+
+    .analysis-chart .value-label {
+      font-weight: 800;
+    }
+
+    .analysis-chart .answer-label {
+      fill: #a74e1d;
+      font-weight: 800;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin: 0 0 1rem;
+      color: #536078;
+      font-size: 0.84rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .legend-mark {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      background: #287d76;
+    }
+
+    .legend-mark--median {
+      border: 2px solid #52657e;
+      background: #fff;
+    }
+
+    .legend-mark--winner {
+      background: #e58b45;
+    }
+
     .status {
       padding: 2rem 0;
       color: #66738a;
@@ -323,6 +440,10 @@
 
       .chart-heading {
         display: block;
+      }
+
+      .analysis-chart {
+        min-width: 1000px;
       }
 
       .summary {
@@ -428,6 +549,56 @@
         <div id="chart" class="chart" role="list" aria-label="Median sale price by city, sorted highest to lowest"></div>
       </div>
       <p class="note"><strong>Calculation note:</strong> Sales below $10,000 or above $5,000,000 are excluded from Q1. City names combine city and state; repeated street addresses remain separate sales. The CSV's listing ID is the row identifier.</p>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q2-title">
+      <div class="chart-heading">
+        <h2 id="q2-title">Q2: Which city's mean is furthest above its median?</h2>
+      </div>
+      <p id="q2-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">All rows are included, without applying the price rule. The percentage gap is measured relative to each city’s median.</p>
+      <div class="chart-legend" aria-label="Chart legend">
+        <span class="legend-item"><span class="legend-mark"></span>Mean</span>
+        <span class="legend-item"><span class="legend-mark legend-mark--median"></span>Median</span>
+        <span class="legend-item"><span class="legend-mark legend-mark--winner"></span>Largest gap</span>
+      </div>
+      <div id="q2-chart" class="chart-scroll" role="group" aria-label="Mean and median sale price dumbbell chart for all cities"></div>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q3-title">
+      <div class="chart-heading">
+        <h2 id="q3-title">Q3: How does the price rule change city rankings?</h2>
+      </div>
+      <p id="q3-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">Rank 1 is the highest mean sale price. Solid labels show each city's rank before and after the inclusive $10,000-$5,000,000 rule; hover a line for exact mean prices.</p>
+      <div id="q3-chart" class="chart-scroll" role="group" aria-label="Slope chart comparing city mean sale price rankings"></div>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q4-title">
+      <div class="chart-heading">
+        <h2 id="q4-title">Q4: How did median sale prices change from 2024 to 2025?</h2>
+      </div>
+      <p id="q4-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">Campus areas use the university field. Medians use valid-price sales grouped by the year in sale_date; hover a bar for both medians.</p>
+      <div id="q4-chart" class="chart-scroll" role="group" aria-label="Diverging bar chart of campus-area median price changes"></div>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q5-title">
+      <div class="chart-heading">
+        <h2 id="q5-title">Q5: Which campus areas sell fastest and slowest?</h2>
+      </div>
+      <p id="q5-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">Median days on market is contract_date minus list_date, in days. Only valid-price rows with both dates are included; zero-day sales are retained.</p>
+      <div id="q5-chart" class="chart-scroll" role="group" aria-label="Horizontal bar chart of median days on market by campus area"></div>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q6-title">
+      <div class="chart-heading">
+        <h2 id="q6-title">Q6: How large is the property tax burden?</h2>
+      </div>
+      <p id="q6-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">Uses the combined annual tax and sale price totals from the same eligible valid-price sales. Taxes must be greater than zero and strictly less than 10% of sale price.</p>
+      <div id="q6-chart" class="chart-scroll" role="group" aria-label="Horizontal bar chart of property tax burden by campus area"></div>
     </section>
 
     <footer>

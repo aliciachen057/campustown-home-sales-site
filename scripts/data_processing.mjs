@@ -105,6 +105,8 @@ export function prepareDataset(rows) {
   const allRows = rows.map((row) => {
     const rawPrice = row.sale_price?.trim() ?? "";
     const parsedPrice = rawPrice === "" ? Number.NaN : Number(rawPrice);
+    const rawTax = row.tax_annual_amount?.trim() ?? "";
+    const parsedTax = rawTax === "" ? Number.NaN : Number(rawTax);
     const saleDate = parseIsoDate(row.sale_date);
     const city = row.city?.trim() ?? "";
     const state = row.state?.trim() ?? "";
@@ -112,6 +114,7 @@ export function prepareDataset(rows) {
     return {
       ...row,
       salePrice: Number.isFinite(parsedPrice) ? parsedPrice : null,
+      annualTax: Number.isFinite(parsedTax) ? parsedTax : null,
       cityLabel: city && state ? `${city}, ${state}` : null,
       daysOnMarket: calculateDaysOnMarket(row.list_date, row.contract_date),
       saleYear: saleDate?.year ?? null,
@@ -194,4 +197,123 @@ export function uniqueValues(rows, key) {
   return [...new Set(rows
     .map((row) => row[key])
     .filter((value) => value !== null && value !== undefined && value !== ""))];
+}
+
+function summarizeCityPrices(rows) {
+  const groups = new Map();
+  rows.forEach((row) => {
+    if (!row.cityLabel || !Number.isFinite(row.salePrice)) {
+      return;
+    }
+    if (!groups.has(row.cityLabel)) {
+      groups.set(row.cityLabel, []);
+    }
+    groups.get(row.cityLabel).push(row.salePrice);
+  });
+
+  return [...groups.entries()].map(([cityLabel, prices]) => {
+    const meanPrice = mean(prices);
+    const medianPrice = median(prices);
+    return {
+      cityLabel,
+      meanPrice,
+      medianPrice,
+      gapPercent: medianPrice === 0 ? null : ((meanPrice - medianPrice) / medianPrice) * 100,
+      maximumPrice: maximum(prices),
+      sales: prices.length
+    };
+  });
+}
+
+function rankCityMeans(rows) {
+  return summarizeCityPrices(rows)
+    .sort((a, b) => b.meanPrice - a.meanPrice || a.cityLabel.localeCompare(b.cityLabel))
+    .map((city, index, cities) => ({
+      ...city,
+      rank: index > 0 && city.meanPrice === cities[index - 1].meanPrice
+        ? cities[index - 1].rank
+        : index + 1
+    }));
+}
+
+function summarizeCampusYearMedians(rows) {
+  const campuses = uniqueValues(rows, "university").sort((a, b) => a.localeCompare(b));
+  return campuses.map((university) => {
+    const campusRows = rows.filter((row) => row.university === university);
+    const median2024 = median(campusRows
+      .filter((row) => row.saleYear === 2024)
+      .map((row) => row.salePrice));
+    const median2025 = median(campusRows
+      .filter((row) => row.saleYear === 2025)
+      .map((row) => row.salePrice));
+    return {
+      university,
+      median2024,
+      median2025,
+      changePercent: Number.isFinite(median2024) && median2024 !== 0 &&
+        Number.isFinite(median2025)
+        ? ((median2025 - median2024) / median2024) * 100
+        : null
+    };
+  });
+}
+
+function summarizeCampusDaysOnMarket(rows) {
+  const campuses = uniqueValues(rows, "university").sort((a, b) => a.localeCompare(b));
+  return campuses.map((university) => {
+    const values = rows
+      .filter((row) => row.university === university)
+      .map((row) => row.daysOnMarket)
+      .filter(Number.isFinite);
+    return { university, medianDays: median(values), sales: values.length };
+  });
+}
+
+function summarizeCampusTaxBurden(rows) {
+  const eligible = rows.filter((row) =>
+    Number.isFinite(row.salePrice) &&
+    Number.isFinite(row.annualTax) &&
+    row.annualTax > 0 &&
+    row.annualTax < row.salePrice * 0.1
+  );
+  const campuses = uniqueValues(rows, "university").sort((a, b) => a.localeCompare(b));
+  return campuses.map((university) => {
+    const campusRows = eligible.filter((row) => row.university === university);
+    const totalTax = campusRows.reduce((total, row) => total + row.annualTax, 0);
+    const totalSalePrice = campusRows.reduce((total, row) => total + row.salePrice, 0);
+    return {
+      university,
+      totalTax,
+      totalSalePrice,
+      taxBurdenPercent: totalSalePrice === 0 ? null : (totalTax / totalSalePrice) * 100,
+      sales: campusRows.length
+    };
+  });
+}
+
+export function calculateQuestionResults({ allRows, validPriceRows }) {
+  const allCityRanks = rankCityMeans(allRows);
+  const validPriceCityRanks = rankCityMeans(validPriceRows);
+  const validRanksByCity = new Map(
+    validPriceCityRanks.map((city) => [city.cityLabel, city])
+  );
+
+  return {
+    q2: summarizeCityPrices(allRows),
+    q3: allCityRanks.map((city) => {
+      const validCity = validRanksByCity.get(city.cityLabel);
+      return {
+        cityLabel: city.cityLabel,
+        allRowsRank: city.rank,
+        validPriceRank: validCity?.rank ?? null,
+        allRowsMean: city.meanPrice,
+        validPriceMean: validCity?.meanPrice ?? null,
+        sales: city.sales,
+        validPriceSales: validCity?.sales ?? 0
+      };
+    }),
+    q4: summarizeCampusYearMedians(validPriceRows),
+    q5: summarizeCampusDaysOnMarket(validPriceRows),
+    q6: summarizeCampusTaxBurden(validPriceRows)
+  };
 }
