@@ -192,7 +192,8 @@
     }
 
     .chart-area {
-      overflow-x: auto;
+      min-width: 0;
+      overflow-x: hidden;
     }
 
     .chart-axis,
@@ -299,6 +300,80 @@
       font-family: inherit;
     }
 
+    .chart-scroll .analysis-chart {
+      min-width: 0;
+    }
+
+    .analysis-chart.interactive-chart {
+      min-width: 0;
+    }
+
+    .question-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+      gap: 0.9rem;
+      margin: 0 0 1.5rem;
+      padding: 1rem;
+      border: 1px solid #e1e7ef;
+      border-radius: 0.75rem;
+      background: #f8fafc;
+    }
+
+    .question-field {
+      display: grid;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .question-field label {
+      color: #33425c;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .question-field input,
+    .question-field select {
+      width: 100%;
+      min-width: 0;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.45rem;
+      background: #fff;
+      color: #172033;
+      font: inherit;
+    }
+
+    .question-field input:focus-visible,
+    .question-field select:focus-visible {
+      outline: 3px solid rgb(75 166 154 / 30%);
+      outline-offset: 2px;
+      border-color: #287d76;
+    }
+
+    .question-field [aria-invalid="true"] {
+      border-color: #a33b3b;
+    }
+
+    .chart-empty {
+      margin: 0;
+      padding: 1.5rem 1rem;
+      border: 1px dashed #cbd5e1;
+      border-radius: 0.65rem;
+      color: #536078;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .histogram-bar {
+      fill: #4ba69a;
+    }
+
+    .median-line {
+      stroke: #d97732;
+      stroke-width: 3;
+      stroke-dasharray: 7 5;
+    }
+
     .analysis-chart text {
       fill: #33425c;
       font-size: 14px;
@@ -368,6 +443,14 @@
     .analysis-chart .answer-label {
       fill: #a74e1d;
       font-weight: 800;
+    }
+
+    .analysis-chart.interactive-chart text {
+      font-size: 12px;
+    }
+
+    .analysis-chart.interactive-chart .axis-label {
+      font-size: 10px;
     }
 
     .chart-legend {
@@ -442,10 +525,6 @@
         display: block;
       }
 
-      .analysis-chart {
-        min-width: 1000px;
-      }
-
       .summary {
         margin-top: 0.35rem;
         text-align: left;
@@ -467,9 +546,9 @@
       }
 
       .bar-row {
-        grid-template-columns: minmax(6.7rem, 9rem) minmax(8rem, 1fr) minmax(7rem, 8rem);
-        gap: 0.65rem;
-        min-width: 25rem;
+        grid-template-columns: minmax(5.6rem, 8rem) minmax(2.5rem, 1fr) minmax(5.4rem, 6.6rem);
+        gap: 0.5rem;
+        min-width: 0;
       }
 
       .city-label,
@@ -478,9 +557,24 @@
       }
 
       .chart-axis {
-        min-width: 25rem;
-        grid-template-columns: minmax(6.7rem, 9rem) minmax(8rem, 1fr) minmax(7rem, 8rem);
-        gap: 0.65rem;
+        grid-template-columns: minmax(5.6rem, 8rem) minmax(2.5rem, 1fr) minmax(5.4rem, 6.6rem);
+        gap: 0.5rem;
+      }
+
+      .chart-scroll {
+        overflow-x: hidden;
+      }
+
+      .chart-scroll .analysis-chart {
+        min-width: 0;
+      }
+
+      .chart-scroll .analysis-chart text {
+        font-size: 11px;
+      }
+
+      .chart-scroll .analysis-chart .axis-label {
+        font-size: 9px;
       }
     }
   </style>
@@ -599,6 +693,86 @@
       <p id="q6-answer" class="answer" aria-live="polite"></p>
       <p class="chart-note">Uses the combined annual tax and sale price totals from the same eligible valid-price sales. Taxes must be greater than zero and strictly less than 10% of sale price.</p>
       <div id="q6-chart" class="chart-scroll" role="group" aria-label="Horizontal bar chart of property tax burden by campus area"></div>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q7-title">
+      <div class="chart-heading">
+        <h2 id="q7-title">Q7: Which city has the lowest median sale price by bedroom count?</h2>
+      </div>
+      <div class="question-controls">
+        <div class="question-field">
+          <label for="q7-bedrooms">Number of bedrooms</label>
+          <select id="q7-bedrooms"></select>
+        </div>
+      </div>
+      <p id="q7-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">Uses valid-price sales with exactly the selected bedroom count. Cities without qualifying sales remain visible as “No data.”</p>
+      <div id="q7-chart" role="group" aria-label="Median sale price and qualifying sales by city"></div>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q8-title">
+      <div class="chart-heading">
+        <h2 id="q8-title">Q8: Which city has the shortest median days on market in a price range?</h2>
+      </div>
+      <div class="question-controls">
+        <div class="question-field">
+          <label for="q8-minimum-price">Minimum sale price (USD)</label>
+          <input id="q8-minimum-price" type="number" min="0" step="any" inputmode="decimal">
+        </div>
+        <div class="question-field">
+          <label for="q8-maximum-price">Maximum sale price (USD)</label>
+          <input id="q8-maximum-price" type="number" min="0" step="any" inputmode="decimal">
+        </div>
+      </div>
+      <p id="q8-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">Price endpoints are inclusive; the standard $10,000–$5,000,000 valid-price rule still applies. Days on market is contract date minus list date.</p>
+      <div id="q8-chart" role="group" aria-label="Median days on market and eligible sales by city"></div>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q9-title">
+      <div class="chart-heading">
+        <h2 id="q9-title">Q9: How many sales were recorded each month?</h2>
+      </div>
+      <div class="question-controls">
+        <div class="question-field">
+          <label for="q9-city">City</label>
+          <select id="q9-city"></select>
+        </div>
+        <div class="question-field">
+          <label for="q9-year">Sale year</label>
+          <select id="q9-year"></select>
+        </div>
+      </div>
+      <p id="q9-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">Counts use every row with a sale date, regardless of sale price. Months come from sale_date and always run January through December.</p>
+      <div id="q9-chart" role="group" aria-label="Monthly home sales from January through December"></div>
+    </section>
+
+    <section class="dashboard" aria-labelledby="q10-title">
+      <div class="chart-heading">
+        <h2 id="q10-title">Q10: What is the median distance to campus for qualifying homes?</h2>
+      </div>
+      <div class="question-controls">
+        <div class="question-field">
+          <label for="q10-campus">Campus area</label>
+          <select id="q10-campus"></select>
+        </div>
+        <div class="question-field">
+          <label for="q10-budget">Maximum budget (USD)</label>
+          <input id="q10-budget" type="number" min="0" step="any" inputmode="decimal">
+        </div>
+        <div class="question-field">
+          <label for="q10-bedrooms">Minimum bedroom count</label>
+          <select id="q10-bedrooms"></select>
+        </div>
+      </div>
+      <p id="q10-answer" class="answer" aria-live="polite"></p>
+      <p class="chart-note">Uses valid-price sales at or below the selected budget and with at least the selected bedroom count. Missing distances are excluded from the median, not treated as zero.</p>
+      <div class="chart-legend" aria-label="Chart legend">
+        <span class="legend-item"><span class="legend-mark"></span>Qualifying sales</span>
+        <span class="legend-item"><span class="legend-mark legend-mark--winner"></span>Median distance</span>
+      </div>
+      <div id="q10-chart" role="group" aria-label="Histogram of qualifying property distances from campus"></div>
     </section>
 
     <footer>

@@ -3,6 +3,15 @@ export const MAX_VALID_SALE_PRICE = 5000000;
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
+function parseOptionalNumber(value) {
+  const raw = typeof value === "number" ? String(value) : value?.trim() ?? "";
+  if (raw === "") {
+    return null;
+  }
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -103,18 +112,16 @@ export function calculateDaysOnMarket(listDate, contractDate) {
 
 export function prepareDataset(rows) {
   const allRows = rows.map((row) => {
-    const rawPrice = row.sale_price?.trim() ?? "";
-    const parsedPrice = rawPrice === "" ? Number.NaN : Number(rawPrice);
-    const rawTax = row.tax_annual_amount?.trim() ?? "";
-    const parsedTax = rawTax === "" ? Number.NaN : Number(rawTax);
     const saleDate = parseIsoDate(row.sale_date);
     const city = row.city?.trim() ?? "";
     const state = row.state?.trim() ?? "";
 
     return {
       ...row,
-      salePrice: Number.isFinite(parsedPrice) ? parsedPrice : null,
-      annualTax: Number.isFinite(parsedTax) ? parsedTax : null,
+      salePrice: parseOptionalNumber(row.sale_price),
+      annualTax: parseOptionalNumber(row.tax_annual_amount),
+      bedrooms: parseOptionalNumber(row.beds),
+      milesToCampus: parseOptionalNumber(row.miles_to_campus),
       cityLabel: city && state ? `${city}, ${state}` : null,
       daysOnMarket: calculateDaysOnMarket(row.list_date, row.contract_date),
       saleYear: saleDate?.year ?? null,
@@ -316,4 +323,163 @@ export function calculateQuestionResults({ allRows, validPriceRows }) {
     q5: summarizeCampusDaysOnMarket(validPriceRows),
     q6: summarizeCampusTaxBurden(validPriceRows)
   };
+}
+
+function assertValidBedroomCount(value, label) {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new RangeError(`${label} must be a non-negative whole number.`);
+  }
+}
+
+function assertValidBudget(value) {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError("Enter a non-negative maximum budget.");
+  }
+}
+
+export function calculateQ7Results({ allRows, validPriceRows }, selectedBedrooms) {
+  assertValidBedroomCount(selectedBedrooms, "Bedroom count");
+  const cityLabels = uniqueValues(allRows, "cityLabel").sort((a, b) => a.localeCompare(b));
+  const cityResults = cityLabels.map((cityLabel) => {
+    const prices = validPriceRows
+      .filter((row) => row.cityLabel === cityLabel && row.bedrooms === selectedBedrooms)
+      .map((row) => row.salePrice);
+    return {
+      cityLabel,
+      medianSalePrice: median(prices),
+      sales: prices.length
+    };
+  });
+  const winningCities = findTiedLowest(cityResults, "medianSalePrice");
+
+  return { selectedBedrooms, cities: cityResults, winningCities };
+}
+
+export function calculateQ8Results(validPriceRows, minimumPrice, maximumPrice) {
+  if (
+    !Number.isFinite(minimumPrice) ||
+    !Number.isFinite(maximumPrice) ||
+    minimumPrice < 0 ||
+    maximumPrice < 0 ||
+    minimumPrice > maximumPrice
+  ) {
+    throw new RangeError(
+      "Enter a valid non-negative price range with the minimum at or below the maximum."
+    );
+  }
+
+  const cityLabels = uniqueValues(validPriceRows, "cityLabel")
+    .sort((a, b) => a.localeCompare(b));
+  const cityResults = cityLabels.map((cityLabel) => {
+    const days = validPriceRows
+      .filter((row) =>
+        row.cityLabel === cityLabel &&
+        row.salePrice >= minimumPrice &&
+        row.salePrice <= maximumPrice &&
+        Number.isFinite(row.daysOnMarket)
+      )
+      .map((row) => row.daysOnMarket);
+    return {
+      cityLabel,
+      medianDays: median(days),
+      sales: days.length
+    };
+  });
+  const winningCities = findTiedLowest(cityResults, "medianDays");
+
+  return {
+    minimumPrice,
+    maximumPrice,
+    cities: cityResults,
+    winningCities,
+    eligibleSales: cityResults.reduce((total, city) => total + city.sales, 0)
+  };
+}
+
+export function calculateQ9Results(allRows, cityLabel, year) {
+  if (!Number.isInteger(year)) {
+    throw new RangeError("Select a valid sale year.");
+  }
+
+  const monthlySales = Array.from({ length: 12 }, (_, index) => ({
+    month: index + 1,
+    sales: 0
+  }));
+  allRows.forEach((row) => {
+    if (row.cityLabel === cityLabel && row.saleYear === year && row.saleMonth !== null) {
+      monthlySales[row.saleMonth - 1].sales += 1;
+    }
+  });
+  const totalSales = monthlySales.reduce((total, month) => total + month.sales, 0);
+  const busiestCount = totalSales === 0
+    ? 0
+    : Math.max(...monthlySales.map((month) => month.sales));
+  const busiestMonths = totalSales === 0
+    ? []
+    : monthlySales.filter((month) => month.sales === busiestCount);
+
+  return { cityLabel, year, monthlySales, totalSales, busiestCount, busiestMonths };
+}
+
+export function calculateQ10Results(validPriceRows, university, maximumBudget, minimumBedrooms) {
+  assertValidBudget(maximumBudget);
+  assertValidBedroomCount(minimumBedrooms, "Minimum bedroom count");
+  const qualifyingRows = validPriceRows.filter((row) =>
+    row.university === university &&
+    row.salePrice <= maximumBudget &&
+    Number.isFinite(row.bedrooms) &&
+    row.bedrooms >= minimumBedrooms
+  );
+  const distances = qualifyingRows
+    .map((row) => row.milesToCampus)
+    .filter(Number.isFinite);
+
+  return {
+    university,
+    maximumBudget,
+    minimumBedrooms,
+    qualifyingSales: qualifyingRows.length,
+    medianDistance: median(distances),
+    distanceSales: distances.length,
+    missingDistanceSales: qualifyingRows.length - distances.length,
+    distances
+  };
+}
+
+export function createHistogram(values, binCount = 10) {
+  const numbers = values.filter(Number.isFinite);
+  if (numbers.length === 0) {
+    return [];
+  }
+  if (!Number.isInteger(binCount) || binCount < 1) {
+    throw new RangeError("Histogram bin count must be a positive whole number.");
+  }
+
+  const minimumValue = Math.min(...numbers);
+  const maximumValue = Math.max(...numbers);
+  const range = maximumValue - minimumValue;
+  const width = range === 0 ? 1 : range / binCount;
+  const start = range === 0 ? Math.max(0, minimumValue - width / 2) : minimumValue;
+  const bins = Array.from({ length: range === 0 ? 1 : binCount }, (_, index) => ({
+    start: start + index * width,
+    end: start + (index + 1) * width,
+    sales: 0
+  }));
+
+  numbers.forEach((value) => {
+    const index = range === 0
+      ? 0
+      : Math.min(Math.floor((value - minimumValue) / width), bins.length - 1);
+    bins[index].sales += 1;
+  });
+  return bins;
+}
+
+function findTiedLowest(rows, valueKey) {
+  const values = rows.map((row) => row[valueKey]).filter(Number.isFinite);
+  if (values.length === 0) {
+    return [];
+  }
+  const lowest = Math.min(...values);
+  return rows.filter((row) => row[valueKey] === lowest);
 }

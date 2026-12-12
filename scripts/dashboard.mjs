@@ -8,6 +8,7 @@ import {
   prepareDataset,
   summarizeByGroup
 } from "./data_processing.mjs";
+import { initializeInteractiveQuestions } from "./interactive_dashboard.mjs";
 
 const dataUrl = "data/college_town_home_sales.csv";
 const wholeDollar = new Intl.NumberFormat("en-US", {
@@ -187,6 +188,11 @@ function formatDays(value) {
   }).format(value);
 }
 
+function chartContainerWidth(containerId, fallback) {
+  const width = document.querySelector(`#${containerId}`).clientWidth;
+  return width > 0 ? Math.max(width, 300) : fallback;
+}
+
 function svgElement(name, attributes = {}, text = null) {
   const element = document.createElementNS(SVG_NS, name);
   Object.entries(attributes).forEach(([key, value]) => {
@@ -254,12 +260,14 @@ function renderQ2(rows) {
       "No city had sale prices available for this comparison.";
   }
 
-  const width = 1120;
-  const rowHeight = 34;
-  const top = 32;
+  const containerWidth = chartContainerWidth("q2-chart", 1120);
+  const compact = containerWidth < 1000;
+  const width = compact ? containerWidth : 1120;
+  const rowHeight = compact ? 48 : 34;
+  const top = compact ? 38 : 32;
   const height = sorted.length * rowHeight + 72;
-  const xStart = 225;
-  const xEnd = 670;
+  const xStart = compact ? 12 : 225;
+  const xEnd = compact ? width - 12 : 670;
   const values = sorted.flatMap((row) => [row.meanPrice, row.medianPrice])
     .filter((value) => value > 0);
   const minLog = Math.log10(Math.min(...values));
@@ -283,14 +291,16 @@ function renderQ2(rows) {
       }, formatWholeCurrency(10 ** exponent)));
     });
     svg.append(svgElement("text", {
-      x: (xStart + xEnd) / 2, y: height - 1, "text-anchor": "middle", class: "axis-label"
+      x: (xStart + xEnd) / 2, y: height - 6, "text-anchor": "middle", class: "axis-label"
     }, "Sale price (logarithmic scale) · percentage gap at right"));
-    svg.append(svgElement("text", {
-      x: 695, y: 17, class: "axis-label"
-    }, "MEAN / MEDIAN / GAP"));
+    if (!compact) {
+      svg.append(svgElement("text", {
+        x: 695, y: 17, class: "axis-label"
+      }, "MEAN / MEDIAN / GAP"));
+    }
 
     sorted.forEach((row, index) => {
-      const y = top + index * rowHeight;
+      const y = top + index * rowHeight + (compact ? 20 : 0);
       const winner = winners.has(row.cityLabel);
       const line = svgElement("line", {
         x1: x(row.medianPrice), x2: x(row.meanPrice), y1: y, y2: y,
@@ -310,25 +320,31 @@ function renderQ2(rows) {
         class: winner ? "mean-dot is-winner" : "mean-dot"
       }));
       svg.append(svgElement("text", {
-        x: 8, y: y + 5, "font-weight": winner ? 800 : 600
+        x: 8, y: compact ? y - 10 : y + 5, "font-weight": winner ? 800 : 600
       }, row.cityLabel));
       svg.append(svgElement("text", {
-        x: 695, y: y + 5,
+        x: compact ? width - 6 : 695,
+        y: compact ? y - 10 : y + 5,
+        "text-anchor": compact ? "end" : "start",
         class: winner ? "value-label answer-label" : "value-label"
-      }, `${formatWholeCurrency(row.meanPrice)} / ${formatWholeCurrency(row.medianPrice)} / ` +
-        formatPercent(row.gapPercent)));
+      }, compact
+        ? formatPercent(row.gapPercent)
+        : `${formatWholeCurrency(row.meanPrice)} / ${formatWholeCurrency(row.medianPrice)} / ` +
+          formatPercent(row.gapPercent)));
     });
   });
 }
 
 function renderQ3(rows) {
-  const width = 1030;
+  const containerWidth = chartContainerWidth("q3-chart", 1030);
+  const compact = containerWidth < 1000;
+  const width = compact ? containerWidth : 1030;
   const rowCount = rows.length;
   const top = 54;
   const bottom = Math.max(top, rowCount * 32 + 22);
   const height = bottom + 42;
-  const xStart = 255;
-  const xEnd = 805;
+  const xStart = compact ? width * 0.57 : 255;
+  const xEnd = compact ? width * 0.82 : 805;
   const yForRank = (rank) => rowCount <= 1
     ? (top + bottom) / 2
     : top + ((rank - 1) / (rowCount - 1)) * (bottom - top);
@@ -415,13 +431,15 @@ function renderQ4(rows) {
           `${row.university} ${formatPercent(row.changePercent)}`
         ).join("; ") + ".");
 
-  const width = 1120;
-  const rowHeight = 42;
+  const containerWidth = chartContainerWidth("q4-chart", 1120);
+  const compact = containerWidth < 1000;
+  const width = compact ? containerWidth : 1120;
+  const rowHeight = compact ? 52 : 42;
   const top = 34;
   const height = sorted.length * rowHeight + 70;
-  const zeroX = 695;
+  const zeroX = compact ? width / 2 : 695;
   const maxMagnitude = Math.max(...valid.map((row) => Math.abs(row.changePercent)), 1);
-  const maxBarWidth = 355;
+  const maxBarWidth = compact ? width / 2 - 40 : 355;
 
   renderSvg("q4-chart", width, height, "2024 to 2025 median sale-price changes by campus area", (svg) => {
     svg.append(svgElement("line", {
@@ -447,9 +465,9 @@ function renderQ4(rows) {
       const isAnswer = isWinner || row.changePercent < 0;
       const rect = svgElement("rect", {
         x: positive ? zeroX : zeroX - barWidth,
-        y: y - 10,
+        y: compact ? y + 12 : y - 10,
         width: Math.max(barWidth, 1),
-        height: 20,
+        height: compact ? 14 : 20,
         rx: 4,
         class: isAnswer ? "bar-highlight" : positive ? "bar-positive" : "bar-negative"
       });
@@ -459,12 +477,14 @@ function renderQ4(rows) {
         `${formatPercent(row.changePercent)}`);
       svg.append(rect);
       svg.append(svgElement("text", {
-        x: 8, y: y + 5,         "font-weight": isAnswer ? 800 : 600
+        x: 8, y: y + 5, "font-weight": isAnswer ? 800 : 600
       }, row.university));
       svg.append(svgElement("text", {
-        x: positive ? zeroX + barWidth + 8 : zeroX - barWidth - 8,
-        y: y + 5,
-        "text-anchor": positive ? "start" : "end",
+        x: compact
+          ? width - 8
+          : positive ? zeroX + barWidth + 8 : zeroX - barWidth - 8,
+        y: compact ? y + 39 : y + 5,
+        "text-anchor": compact ? "end" : positive ? "start" : "end",
         class: isAnswer ? "value-label answer-label" : "value-label"
       }, formatPercent(row.changePercent)));
     });
@@ -489,12 +509,14 @@ function renderQ5(rows) {
       `${joinNames(slowest.map((row) => row.university))} at ` +
       `${formatDays(slowest[0].medianDays)} days.`;
 
-  const width = 1120;
-  const rowHeight = 42;
+  const containerWidth = chartContainerWidth("q5-chart", 1120);
+  const compact = containerWidth < 1000;
+  const width = compact ? containerWidth : 1120;
+  const rowHeight = compact ? 46 : 42;
   const top = 34;
   const height = sorted.length * rowHeight + 70;
-  const xStart = 360;
-  const xEnd = 1000;
+  const xStart = compact ? 8 : 360;
+  const xEnd = compact ? width - 8 : 1000;
   const maxDays = Math.max(...valid.map((row) => row.medianDays), 1);
   renderSvg("q5-chart", width, height, "Median days on market by campus area", (svg) => {
     sorted.forEach((row, index) => {
@@ -503,9 +525,9 @@ function renderQ5(rows) {
       const slowestArea = slowestNames.has(row.university);
       if (Number.isFinite(row.medianDays)) {
         const bar = svgElement("rect", {
-          x: xStart, y: y - 10,
+          x: xStart, y: compact ? y + 11 : y - 10,
           width: Math.max((row.medianDays / maxDays) * (xEnd - xStart), 1),
-          height: 20,
+          height: compact ? 14 : 20,
           rx: 4,
           class: fastestArea || slowestArea ? "bar-highlight" : "bar-positive"
         });
@@ -518,7 +540,10 @@ function renderQ5(rows) {
         x: 8, y: y + 5, "font-weight": fastestArea || slowestArea ? 800 : 600
       }, row.university));
       svg.append(svgElement("text", {
-        x: xEnd + 10, y: y + 5, class: "value-label"
+        x: compact ? width - 8 : xEnd + 10,
+        y: y + 5,
+        "text-anchor": compact ? "end" : "start",
+        class: "value-label"
       }, Number.isFinite(row.medianDays) ? `${formatDays(row.medianDays)} days` : "No data"));
     });
   });
@@ -542,12 +567,14 @@ function renderQ6(rows) {
       `${joinNames(lowest.map((row) => row.university))} at ` +
       `${formatPercent(lowest[0].taxBurdenPercent, 2)}.`;
 
-  const width = 1120;
-  const rowHeight = 42;
+  const containerWidth = chartContainerWidth("q6-chart", 1120);
+  const compact = containerWidth < 1000;
+  const width = compact ? containerWidth : 1120;
+  const rowHeight = compact ? 46 : 42;
   const top = 34;
   const height = sorted.length * rowHeight + 70;
-  const xStart = 360;
-  const xEnd = 1000;
+  const xStart = compact ? 8 : 360;
+  const xEnd = compact ? width - 8 : 1000;
   const maxBurden = Math.max(...valid.map((row) => row.taxBurdenPercent), 1);
   renderSvg("q6-chart", width, height, "Property-tax burden by campus area", (svg) => {
     sorted.forEach((row, index) => {
@@ -555,9 +582,9 @@ function renderQ6(rows) {
       const highlighted = highestNames.has(row.university) || lowestNames.has(row.university);
       if (Number.isFinite(row.taxBurdenPercent)) {
         const bar = svgElement("rect", {
-          x: xStart, y: y - 10,
+          x: xStart, y: compact ? y + 11 : y - 10,
           width: Math.max((row.taxBurdenPercent / maxBurden) * (xEnd - xStart), 1),
-          height: 20,
+          height: compact ? 14 : 20,
           rx: 4,
           class: highlighted ? "bar-highlight" : "bar-positive"
         });
@@ -571,7 +598,10 @@ function renderQ6(rows) {
         x: 8, y: y + 5, "font-weight": highlighted ? 800 : 600
       }, row.university));
       svg.append(svgElement("text", {
-        x: xEnd + 10, y: y + 5, class: "value-label"
+        x: compact ? width - 8 : xEnd + 10,
+        y: y + 5,
+        "text-anchor": compact ? "end" : "start",
+        class: "value-label"
       }, Number.isFinite(row.taxBurdenPercent)
         ? formatPercent(row.taxBurdenPercent, 2)
         : "No eligible sales"));
@@ -598,6 +628,18 @@ fetch(dataUrl)
     renderQ4(data.questions.q4);
     renderQ5(data.questions.q5);
     renderQ6(data.questions.q6);
+    initializeInteractiveQuestions(data);
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        renderQ2(data.questions.q2);
+        renderQ3(data.questions.q3);
+        renderQ4(data.questions.q4);
+        renderQ5(data.questions.q5);
+        renderQ6(data.questions.q6);
+      }, 120);
+    }, { passive: true });
   })
   .catch((error) => {
     const status = document.querySelector("#status");
