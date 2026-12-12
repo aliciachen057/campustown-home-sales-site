@@ -2793,6 +2793,49 @@
       .explore-chart-card { padding: 0.65rem; }
     }
 
+    .editorial-section {
+      margin-top: 3rem;
+      scroll-margin-top: 6rem;
+    }
+
+    .editorial-section .dashboard + .dashboard { margin-top: 1rem; }
+    .editorial-copy { max-width: 76ch; }
+    .editorial-copy p, .methods-list li { line-height: 1.75; }
+    .methods-list { padding-left: 1.35rem; }
+    .methods-list li + li { margin-top: 0.5rem; }
+    .insight-chart {
+      margin-top: 1.5rem;
+      padding: clamp(1rem, 2vw, 1.5rem);
+      border: 1px solid var(--color-border);
+      border-radius: 0.75rem;
+      background: var(--color-surface-soft);
+    }
+    .insight-chart h4 { margin: 0 0 0.5rem; color: var(--color-navy); font-size: 1.1rem; }
+    .insight-city + .insight-city { margin-top: 1.25rem; }
+    .insight-city-heading { margin: 0 0 0.45rem; color: var(--color-navy); font-weight: 750; }
+    .insight-bar-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 0.35rem 0;
+      font-size: 0.86rem;
+      font-weight: 650;
+    }
+    .insight-bar-track {
+      height: 0.9rem;
+      overflow: hidden;
+      border-radius: 0.3rem;
+      background: var(--color-chart-grid);
+    }
+    .insight-bar { height: 100%; border-radius: inherit; background: var(--color-teal); }
+    .insight-bar--after { background: var(--color-terracotta); }
+
+    @media (max-width: 1050px) {
+      .primary-nav { display: none; }
+      .mobile-nav { display: block; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -2819,6 +2862,8 @@
         <a href="#explore">Explore</a>
         <a href="#compare">Compare</a>
         <a href="#market-analysis">Market Analysis</a>
+        <a href="#insights">Insights</a>
+        <a href="#data-methods">Data &amp; Methods</a>
       </nav>
       <div class="header-actions">
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
@@ -2832,6 +2877,8 @@
           <a href="#explore">Explore</a>
           <a href="#compare">Compare</a>
           <a href="#market-analysis">Market Analysis</a>
+          <a href="#insights">Insights</a>
+          <a href="#data-methods">Data &amp; Methods</a>
         </nav>
       </details>
       </div>
@@ -3300,6 +3347,67 @@
         <div id="q10-chart" role="group" aria-label="Histogram of qualifying property distances from campus"></div>
       </section>
     </section>
+
+    <section id="insights" class="editorial-section" aria-labelledby="insights-title">
+      <div class="market-analysis-intro">
+        <p class="eyebrow">Reflections</p>
+        <h2 id="insights-title">Insights</h2>
+      </div>
+      <article class="dashboard">
+        <div class="chart-heading">
+          <h3><span class="question-number">P1</span> How Extreme Sale Prices Affect Housing Market Comparisons</h3>
+        </div>
+        <div class="editorial-copy">
+          <p>One data-quality issue I encountered was the presence of unusually high and low sale prices. According to the data description sheet, 40 sales were below $10,000 and 31 were above $5 million. The highest recorded sale price was $81.51 million, which seemed unusually high for a home in a college town. Including these extreme values could distort the results, especially when comparing average sale prices across cities.</p>
+          <p>To address this issue, I applied a price range of $10,000 to $5 million, inclusive, for most of my analyses. This reduced the dataset from 35,442 to 35,371 sales. I kept the original dataset unchanged so that I could compare the results with and without the price restriction.</p>
+          <p>Athens, Georgia, was a particularly interesting example. Before applying the price rule, Athens had a mean sale price of $491,377 and a median of $370,000, a difference of 32.8%. After applying the price rule, its mean decreased to $455,639, causing Athens to move from ninth to eleventh in the city rankings. Madison and State College each moved up one position.</p>
+          <p>What surprised me was that excluding only about 0.2% of the entire dataset was enough to change the relative rankings of several cities. This showed me how sensitive the mean can be to extreme values and why the median is often more useful when describing a typical home sale. It also reinforced the importance of clearly explaining data-cleaning decisions because they can influence the conclusions people draw from an analysis.</p>
+        </div>
+        <div class="insight-chart" aria-labelledby="insight-chart-title">
+          <h4 id="insight-chart-title">How the Price Rule Changed City Averages</h4>
+          <p class="chart-note">Mean sale price (USD); rank 1 is the highest city mean. Both rankings use unrounded values and all cities, independently of visitor filters.</p>
+          <div class="chart-legend" aria-label="Chart legend">
+            <span class="legend-item"><span class="legend-mark"></span>Before price rule</span>
+            <span class="legend-item"><span class="legend-mark legend-mark--winner"></span>After price rule</span>
+          </div>
+          <div id="insight-chart" role="group" aria-label="Mean sale prices before and after the price rule">Loading city averages…</div>
+          <p id="insight-counts" class="chart-note"></p>
+          <p class="chart-note">Source: College-town home sales dataset, version 1.0 (2026).</p>
+        </div>
+      </article>
+      <article class="dashboard">
+        <div class="chart-heading">
+          <h3><span class="question-number">P2</span> My Experience Working with a Coding Agent</h3>
+        </div>
+        <div class="editorial-copy">
+          <p>Working with GitHub Copilot for this project was a different experience from conducting data analysis manually using pandas or SQL in a Jupyter notebook. With a notebook, I would typically write queries or functions, run them individually, and create visualizations based on the results. Copilot allowed me to describe what I wanted in natural language and helped turn those instructions into a fully interactive website.</p>
+          <p>One of the biggest advantages was how much functionality I could implement without having to write every line of code myself. For example, I was able to add interactive maps, synchronized range sliders, a side-by-side comparison tool, and a dark mode toggle. I also used Copilot to cross-check the website's calculations using Python and run automated tests to make sure new changes did not break existing features.</p>
+          <p>However, working with a coding agent still required a lot of supervision. I had to provide detailed instructions, review proposed changes, approve commands, and check the website after merging pull requests. During one design round, Copilot discovered that the navigation menu caused horizontal scrolling on smaller phones and had to make additional adjustments. I also reached my monthly usage limit, which interrupted the development process.</p>
+          <p>For a project like this, I prefer using a coding agent because it makes building an interactive website much more manageable. However, I still see the value of pandas and SQL for understanding and verifying the underlying calculations. Ideally, I would combine both approaches by using a coding agent for development and traditional analytical tools to check the accuracy of the results.</p>
+        </div>
+      </article>
+    </section>
+
+    <section id="data-methods" class="editorial-section dashboard" aria-labelledby="data-methods-title">
+      <div class="chart-heading">
+        <h2 id="data-methods-title">Data &amp; Methods</h2>
+      </div>
+      <div class="editorial-copy">
+        <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+        <p>The dataset contains 35,442 completed sales in 18 cities and 11 campus areas. It was collected in March 2026 and is not a live real estate listing service. Read the <a href="docs/data_description_sheet.md">data description sheet</a> for the fields, collection details, and limitations.</p>
+        <ul class="methods-list">
+          <li>Most analyses use the inclusive $10,000–$5,000,000 valid-price scope, retaining 35,371 sales. Q2, unrestricted Q3, and Q9 are exceptions.</li>
+          <li>Cities are identified by city and state; campus areas use the <code>university</code> column. Campus distance is straight-line distance, not driving distance.</li>
+          <li>Days on market is <code>contract_date</code> minus <code>list_date</code>; records missing either date are excluded, and legitimate zero-day sales are retained. Sale year and month come from <code>sale_date</code>.</li>
+          <li>Median is the default statistic unless mean or another calculation is specifically requested. Ties and rankings use unrounded values.</li>
+          <li>Records sharing street addresses are retained; <code>listing_id</code> is the unique key. Missing values are not automatically converted to zero, and missing home-feature values are classified as Unknown.</li>
+          <li>Property tax burden is total eligible annual property taxes divided by total eligible sale prices. Eligible taxes must be greater than zero and strictly less than 10% of the corresponding sale price. Price per square foot uses positive, available living area values.</li>
+          <li>Q1–Q6 remain fixed; Q7–Q10 have independent controls, and Explore filters affect only the relevant dashboard components. Market comparison applies the same non-geographic Explore filters to both locations.</li>
+        </ul>
+        <p><strong>Limitations:</strong> Unusual sale prices can distort averages; missing dates can bias days-on-market comparisons. The <code>home_type</code> values are unreliable, and some property characteristics are implausible. Source values were not independently verified against county records.</p>
+        <p>If geographic map tiles are unavailable, an interactive local SVG map with a simplified U.S. outline, city markers, and zoom and pan controls remains available.</p>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -3314,6 +3422,8 @@
         <a href="#explore">Explore</a>
         <a href="#compare">Compare</a>
         <a href="#market-analysis">Market Analysis</a>
+        <a href="#insights">Insights</a>
+        <a href="#data-methods">Data &amp; Methods</a>
         <a href="https://github.com/aliciachen057/campustown-home-sales-site">GitHub repository</a>
         <a href="docs/data_description_sheet.md">Dataset documentation</a>
       </nav>

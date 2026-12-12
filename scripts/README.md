@@ -8,6 +8,8 @@ Q2-Q6, while the Q7-Q10 calculation functions apply each question's own filters
 without using the Q1 city selection or changing the source dataset.
 
 `dashboard.mjs` loads the source CSV using a relative path and renders Q1-Q6.
+The P1 price-rule chart reuses Q3's full-dataset city means and rankings and
+the prepared dataset counts, independently of visitor filters.
 `interactive_dashboard.mjs` provides independent controls, written results,
 and responsive charts for Q7-Q10. Q7, Q8, and Q10 use valid-price sales;
 Q9 uses every row with a valid `sale_date`. Missing dates and distances remain

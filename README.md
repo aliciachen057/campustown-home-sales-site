@@ -1,51 +1,64 @@
 # Campus Housing Atlas
 
-## Start here (delete this section before you submit)
+**Alicia Chen** · BDI 475 — Introduction to Data Analytics Applications in Business · University of Illinois Urbana-Champaign
 
-This repository is your starting point for the Home Sales case. It already holds the dataset, its description sheet, project instructions for your AI coding agent, and outlines of the README and agent log that the case asks for.
+**Live website:** https://aliciachen057.github.io/campustown-home-sales-site/
 
-1. **Turn on GitHub Pages.** In this repository, open **Settings**, then **Pages**. Under "Build and deployment," set **Source** to **GitHub Actions**. GitHub may suggest workflows to add. Skip them: this repository already has one, `.github/workflows/pages.yml`.
-2. **Publish for the first time.** Open the **Actions** tab, choose **Publish site to GitHub Pages** in the sidebar, click **Run workflow**, then click **Run workflow** again to confirm. If the tab already shows a failed run from when you created the repository, that's expected: Pages wasn't turned on yet. When the new run shows a green check, your site is at `https://your-username.github.io/your-repo-name/`. It shows a placeholder page until you replace `index.html`.
+Campus Housing Atlas is an interactive exploration of completed home sales in college-town housing markets. It combines ten analytical questions with filters, maps, comparisons, and written reflections to help readers examine prices, sales activity, and housing characteristics.
 
-    From then on, every push to the main branch publishes the site within a few minutes. If the live site doesn't show a change, open the **Actions** tab. A red X means the publish failed, and the run's log says why.
-3. **Open the repository in your AI coding agent.** Its project instructions are in `AGENTS.md`. If your agent reads its instructions from a file with a different name, check its documentation and copy `AGENTS.md` to that name. Add to the instructions as you learn what your agent needs.
-4. **Read `docs/data_description_sheet.md`** before you ask the agent for any analysis.
-5. **Build in small steps,** as the setup guide describes. Add an entry to `AGENT_LOG.md` each time you work with the agent.
-6. **Fill in every section below** before you submit.
+## Dataset
 
-| Path | What it is |
-|---|---|
-| `index.html` | A placeholder page. Replace it with your site. |
-| `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. Your site reads this file. |
-| `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-| `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `AGENTS.md` | Project instructions for your AI coding agent |
-| `AGENT_LOG.md` | Your agent log |
-| `scripts/` | Scripts that make smaller data files for the site |
-| `.github/workflows/pages.yml` | Publishes the site to GitHub Pages each time you push to main. It publishes your files as they are. If you switch to a framework that needs a build step, have your agent update it. |
+The College-town home sales dataset contains 35,442 completed sales in 18 cities and 11 campus areas. The source data is available in CSV, Excel, SQLite, DuckDB, and Parquet formats under [`data/`](data/); the website reads the CSV. See the [data description sheet](docs/data_description_sheet.md) for field definitions, collection details, and caveats.
 
-Don't edit any of the five dataset files. Your site needs only the CSV file. The other formats make it easier to check numbers a second way, for example with a pivot table in Excel or a SQL query on the SQLite file. In SQLite and DuckDB, the table is named `home_sales`.
+> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
 
-## What this site is for
+## Analytical questions
 
-_Replace this line with your site's question and audience, or a short description of the site._
+1. Which city has the highest median sale price?
+2. Which city's mean is furthest above its median?
+3. How does the price rule change city rankings by mean sale price?
+4. How did campus-area median sale prices change from 2024 to 2025?
+5. Which campus areas sell fastest and slowest by median days on market?
+6. How large is the property tax burden by campus area?
+7. Which city has the lowest median sale price for a selected bedroom count?
+8. Which city has the shortest median days on market within a selected price range?
+9. How many sales were recorded each month for a selected city and year?
+10. What is the median distance to campus for homes meeting a budget and bedroom requirement?
 
-## Live site
+## Website features
 
-https://your-username.github.io/your-repo-name/
+Explore sales with campus, city, year, bedroom, price, distance, living-area, and home-feature filters. Synchronized sliders and number inputs update summary metrics, charts, an interactive city map, and a sortable city table. Compare two cities or campus areas using the same non-geographic filters, copy a shareable filter URL, and switch between light and dark themes. Q1–Q6 remain fixed; Q7–Q10 have their own controls. Written insights and data methods appear below the questions.
 
-## Data notes
+## Methods and limitations
 
-_Replace this line. Say which rows you left out and why, and how each figure on the site is defined. "Five things that will bite you" in the description sheet lists the problems to cover._
+Most analyses use sales from $10,000 through $5,000,000 inclusive (35,371 sales). Q2, the unrestricted side of Q3, and Q9 use all applicable prices. Cities combine city and state; campus areas use `university`. Median is the default unless another statistic is requested; ties and rankings use unrounded values.
 
-## Tools we used
+Days on market is `contract_date` minus `list_date`, excluding missing dates but retaining zero-day sales. Sale year and month come from `sale_date`. Repeated street addresses are retained; `listing_id` is the unique key. Missing values are not automatically treated as zero, and missing home-feature values are Unknown. Price per square foot requires positive, available living area. Campus distance is straight-line, not driving distance. Property tax burden divides total eligible annual taxes by total eligible sale prices, using the same valid-price records with tax greater than zero and strictly below 10% of sale price.
 
-_Replace this line with your AI coding agent or agents, and any libraries and other tools you used._
+Unusual prices can distort means, missing dates can bias market-time comparisons, `home_type` is unreliable, and some property characteristics are implausible. Source values were not independently verified against county records. This March 2026 dataset is not a live real estate listing service. If OpenStreetMap tiles are unavailable, an interactive local SVG map remains available.
 
-## Citation
+## Using the website
 
-College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
+Open the [live site](https://aliciachen057.github.io/campustown-home-sales-site/) and use the navigation to jump between Explore, Compare, Market Analysis, Insights, and Data & Methods. Adjust Explore filters or select a city on the map; reset filters or copy the link to share the current settings. Use the independent controls in Q7–Q10 to change those questions, and use the theme button for light or dark mode.
 
-## Who did what
+## Local development and tests
 
-_For teams: replace this line with each member's name and what they did. If you worked alone, delete this section._
+The site is static and needs no build step. From the repository root, serve the files over HTTP and open the displayed local address in a browser, for example:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Run the existing automated tests with Node.js:
+
+```sh
+node --test scripts/*.test.mjs
+```
+
+See the [scripts guide](scripts/README.md) for module details. The original dataset files should not be modified; derived files belong under new names, with their generation scripts in `scripts/`.
+
+## Technologies and development
+
+The website uses HTML, CSS, and browser JavaScript modules, with locally hosted Leaflet, Inter, and Playfair Display, plus OpenStreetMap tiles when available. Node.js provides the automated test runner. GitHub Actions publishes the repository root to GitHub Pages.
+
+After the analytical questions and dashboard features were implemented, three separate design improvement rounds established the Campus Housing Atlas identity, refined charts and interactive controls, and added dark mode and accessibility finishing touches. GitHub Copilot was the coding agent used during development. See the [agent log](AGENT_LOG.md) and [project instructions](AGENTS.md).

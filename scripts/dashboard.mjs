@@ -86,6 +86,56 @@ function renderSummary(data) {
   document.querySelector("#summary-cards").hidden = false;
 }
 
+function renderInsights(data) {
+  const cityNames = ["Athens, GA", "Madison, WI", "State College, PA"];
+  const cities = cityNames.map((name) => {
+    const city = data.questions.q3.find((row) => row.cityLabel === name);
+    if (!city || !Number.isFinite(city.allRowsMean) || !Number.isFinite(city.validPriceMean) ||
+        city.validPriceRank === null) {
+      throw new Error(`Missing price-rule comparison for ${name}`);
+    }
+    return city;
+  });
+  const maxMean = Math.max(...cities.flatMap((city) => [city.allRowsMean, city.validPriceMean]));
+  const chart = document.querySelector("#insight-chart");
+  chart.replaceChildren(...cities.map((city) => {
+    const group = document.createElement("div");
+    group.className = "insight-city";
+    const heading = document.createElement("p");
+    heading.className = "insight-city-heading";
+    heading.textContent = `${city.cityLabel} · rank ${city.allRowsRank} → ${city.validPriceRank}`;
+    group.append(heading);
+
+    [
+      { label: "Before price rule", value: city.allRowsMean, after: false },
+      { label: "After price rule", value: city.validPriceMean, after: true }
+    ].forEach(({ label, value, after }) => {
+      const row = document.createElement("div");
+      row.className = "insight-bar-row";
+      row.setAttribute("role", "img");
+      row.setAttribute("aria-label", `${label}: ${wholeDollar.format(value)}`);
+      const track = document.createElement("div");
+      track.className = "insight-bar-track";
+      track.setAttribute("aria-hidden", "true");
+      const bar = document.createElement("div");
+      bar.className = after ? "insight-bar insight-bar--after" : "insight-bar";
+      bar.style.width = `${maxMean > 0 ? (value / maxMean) * 100 : 0}%`;
+      track.append(bar);
+      const amount = document.createElement("span");
+      amount.textContent = wholeDollar.format(value);
+      row.append(track, amount);
+      group.append(row);
+    });
+    return group;
+  }));
+  const excluded = data.recordedSales - data.includedSales;
+  const percent = data.recordedSales > 0 ? (excluded / data.recordedSales) * 100 : 0;
+  document.querySelector("#insight-counts").textContent =
+    `Original sales: ${data.recordedSales.toLocaleString("en-US")} · ` +
+    `Valid-price sales: ${data.includedSales.toLocaleString("en-US")} · ` +
+    `Excluded: ${excluded.toLocaleString("en-US")} (${formatPercent(percent, 1)})`;
+}
+
 function renderCityPicker(results) {
   const controls = document.querySelector("#city-controls");
   const select = document.querySelector("#city-select");
@@ -657,6 +707,7 @@ fetch(dataUrl)
     renderChart(data.cities);
     renderQ2(data.questions.q2);
     renderQ3(data.questions.q3);
+    renderInsights(data);
     renderQ4(data.questions.q4);
     renderQ5(data.questions.q5);
     renderQ6(data.questions.q6);
@@ -675,6 +726,8 @@ fetch(dataUrl)
     }, { passive: true });
   })
   .catch((error) => {
+    document.querySelector("#insight-chart").textContent =
+      `Unable to load city averages: ${error.message}`;
     const status = document.querySelector("#status");
     status.className = "status error";
     status.textContent = `Unable to load the sale data: ${error.message}`;
