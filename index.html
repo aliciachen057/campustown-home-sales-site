@@ -3,15 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College Town Home Sales Dashboard</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Campus Housing Atlas provides interactive analysis of housing affordability, home prices, sales activity, and market characteristics across college-town communities.">
+  <meta name="theme-color" content="#182D3B">
+  <title>Campus Housing Atlas | College-Town Housing Markets</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
+      --color-navy: #182D3B;
+      --color-teal: #347F79;
+      --color-teal-dark: #286660;
+      --color-terracotta: #C47A4B;
+      --color-terracotta-dark: #8D4F2E;
+      --color-ivory: #F7F5EF;
+      --color-white: #FFFFFF;
+      --color-text: #263842;
+      --color-muted: #596970;
+      --color-border: #E1E2DC;
+      --color-surface-soft: #F4F5F1;
+      --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-editorial: "Playfair Display", Georgia, "Times New Roman", serif;
+      --content-width: 82rem;
+      --radius-card: 1rem;
+      --shadow-card: 0 0.65rem 1.8rem rgb(24 45 59 / 6%);
       color-scheme: light;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #172033;
-      background: #f4f7fb;
+      font-family: var(--font-body);
+      color: var(--color-text);
+      background: var(--color-ivory);
     }
 
     * {
@@ -1407,209 +1428,876 @@
         font-size: 0.82rem;
       }
     }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 6rem;
+    }
+
+    body {
+      min-width: 20rem;
+      color: var(--color-text);
+      background: var(--color-ivory);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+    }
+
+    main {
+      width: min(100% - 2.5rem, var(--content-width));
+      margin: 0 auto;
+      padding: clamp(2rem, 4vw, 3.5rem) 0 3rem;
+    }
+
+    a {
+      color: var(--color-teal-dark);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--color-terracotta);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid var(--color-border);
+      background: rgb(255 255 255 / 96%);
+      backdrop-filter: blur(0.75rem);
+    }
+
+    .site-header-inner {
+      display: flex;
+      width: min(100% - 2.5rem, var(--content-width));
+      min-height: 4.5rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: inline-flex;
+      min-width: max-content;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--color-navy);
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 auto;
+      color: var(--color-teal);
+    }
+
+    .primary-nav,
+    .mobile-nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.8rem, 1.7vw, 1.55rem);
+    }
+
+    .primary-nav a,
+    .mobile-nav-links a {
+      color: var(--color-navy);
+      font-size: 0.86rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .primary-nav a:hover,
+    .mobile-nav-links a:hover {
+      color: var(--color-teal-dark);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    .mobile-nav {
+      display: none;
+      position: relative;
+    }
+
+    .mobile-nav summary {
+      display: flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.55rem;
+      color: var(--color-navy);
+      font-size: 0.9rem;
+      font-weight: 700;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .mobile-nav summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .mobile-nav summary svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .mobile-nav[open] .mobile-nav-links {
+      position: absolute;
+      top: calc(100% + 0.55rem);
+      right: 0;
+      z-index: 30;
+      display: grid;
+      min-width: 13rem;
+      gap: 0;
+      padding: 0.4rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.75rem;
+      background: var(--color-white);
+      box-shadow: var(--shadow-card);
+    }
+
+    .mobile-nav-links a {
+      padding: 0.7rem;
+      border-radius: 0.45rem;
+    }
+
+    .mobile-nav-links a:hover {
+      background: var(--color-surface-soft);
+    }
+
+    .hero {
+      color: var(--color-ivory);
+      background: var(--color-navy);
+    }
+
+    .hero-inner {
+      display: grid;
+      width: min(100% - 2.5rem, var(--content-width));
+      grid-template-columns: minmax(0, 1.5fr) minmax(15rem, 0.8fr);
+      align-items: center;
+      gap: clamp(2rem, 6vw, 5rem);
+      margin: 0 auto;
+      padding: clamp(3rem, 7vw, 5.5rem) 0;
+    }
+
+    .hero .eyebrow,
+    .market-analysis-intro .eyebrow {
+      color: #9DCBC5;
+    }
+
+    .hero h1 {
+      max-width: 51rem;
+      margin: 0;
+      color: var(--color-ivory);
+      font-family: var(--font-editorial);
+      font-size: clamp(2.55rem, 5.6vw, 5rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+    }
+
+    .hero-description {
+      max-width: 44rem;
+      margin: 1.2rem 0 0;
+      color: #E2E9E8;
+      font-size: clamp(1rem, 1.6vw, 1.15rem);
+      line-height: 1.75;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.7rem;
+    }
+
+    .hero-button {
+      display: inline-flex;
+      min-height: 2.9rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--color-teal);
+      border-radius: 0.55rem;
+      background: var(--color-teal);
+      color: var(--color-white);
+      font-size: 0.92rem;
+      font-weight: 750;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .hero-button:hover {
+      border-color: #3F9089;
+      background: #3F9089;
+    }
+
+    .hero-button--secondary {
+      border-color: #A7BBB9;
+      background: transparent;
+      color: var(--color-ivory);
+    }
+
+    .hero-button--secondary:hover {
+      border-color: var(--color-white);
+      background: rgb(255 255 255 / 8%);
+    }
+
+    .hero-scope-note {
+      margin: 1.1rem 0 0;
+      color: #D1DCDB;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .hero-stats {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid rgb(255 255 255 / 23%);
+    }
+
+    .hero-stat {
+      padding: 1.15rem 0;
+      border-bottom: 1px solid rgb(255 255 255 / 23%);
+    }
+
+    .hero-stat dt {
+      color: #D1DCDB;
+      font-size: 0.83rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-stat dd {
+      margin: 0.2rem 0 0;
+      color: var(--color-white);
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      font-weight: 750;
+      letter-spacing: -0.045em;
+      line-height: 1.2;
+    }
+
+    .dashboard {
+      margin-top: 0;
+      padding: clamp(1.25rem, 3vw, 2.2rem);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      background: var(--color-white);
+      box-shadow: var(--shadow-card);
+      scroll-margin-top: 6rem;
+    }
+
+    .dashboard h2,
+    .market-analysis-intro h2 {
+      color: var(--color-navy);
+      font-family: var(--font-editorial);
+      font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+
+    .dashboard h3 {
+      color: var(--color-navy);
+      font-size: clamp(1rem, 1.6vw, 1.22rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .chart-heading {
+      align-items: flex-start;
+      margin-bottom: 1.15rem;
+    }
+
+    .question-number {
+      display: inline-grid;
+      min-width: 2.75rem;
+      min-height: 2.1rem;
+      place-items: center;
+      margin-right: 0.65rem;
+      border-radius: 0.45rem;
+      background: var(--color-navy);
+      color: var(--color-white);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      vertical-align: 0.25rem;
+    }
+
+    .answer {
+      margin-bottom: 1.25rem;
+      padding: 1rem 1.15rem;
+      border-left: 4px solid var(--color-teal);
+      border-radius: 0.5rem;
+      background: var(--color-surface-soft);
+      color: var(--color-navy);
+      font-size: clamp(1rem, 1.5vw, 1.14rem);
+      font-weight: 650;
+      line-height: 1.6;
+    }
+
+    .chart-note,
+    .explore-intro,
+    .explore-market-section > p,
+    .results-note {
+      color: var(--color-muted);
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .summary-cards {
+      gap: 0.85rem;
+      margin: 1.25rem 0;
+    }
+
+    .summary-card,
+    .explore-metric {
+      border-color: var(--color-border);
+      border-radius: 0.75rem;
+      background: var(--color-surface-soft);
+      box-shadow: none;
+    }
+
+    .summary-card-label,
+    .explore-metric-label,
+    .metric-label {
+      color: var(--color-muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.055em;
+    }
+
+    .summary-card-value,
+    .metric-value,
+    .explore-metric-value {
+      color: var(--color-navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-card-value {
+      font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+    }
+
+    .note {
+      border-left-color: var(--color-terracotta);
+      background: #F8F1EB;
+      color: #60442F;
+    }
+
+    .explore-dashboard {
+      margin-top: 0;
+      border-color: var(--color-border);
+      background: var(--color-white);
+    }
+
+    .comparison-dashboard {
+      margin-top: 1.5rem;
+    }
+
+    .explore-result-count,
+    .sort-button[aria-pressed="true"] {
+      color: var(--color-teal-dark);
+    }
+
+    .explore-button {
+      border-color: var(--color-teal);
+      background: var(--color-teal);
+    }
+
+    .explore-button:hover {
+      border-color: var(--color-teal-dark);
+      background: var(--color-teal-dark);
+    }
+
+    .explore-button--secondary {
+      border-color: var(--color-teal);
+      background: var(--color-white);
+      color: var(--color-teal-dark);
+    }
+
+    .explore-filters,
+    .question-controls {
+      border-color: var(--color-border);
+      border-radius: 0.75rem;
+      background: var(--color-surface-soft);
+    }
+
+    .explore-field label,
+    .explore-field legend,
+    .question-field label,
+    .compare-field label {
+      color: var(--color-navy);
+      font-size: 0.92rem;
+    }
+
+    .explore-field input[type="number"],
+    .explore-field select,
+    .question-field input,
+    .question-field select,
+    .city-picker select,
+    .compare-field select,
+    .explore-map-controls select {
+      border-color: #C8D1CF;
+      border-radius: 0.5rem;
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+    }
+
+    .explore-field input:focus-visible,
+    .explore-field select:focus-visible,
+    .question-field input:focus-visible,
+    .question-field select:focus-visible,
+    .city-picker select:focus-visible,
+    .compare-field select:focus-visible {
+      border-color: var(--color-teal);
+      outline-color: rgb(52 127 121 / 28%);
+    }
+
+    .explore-market-section {
+      border-color: var(--color-border);
+      border-radius: 0.75rem;
+      background: var(--color-white);
+    }
+
+    .explore-chart-card,
+    .comparison-metric {
+      border-color: var(--color-border);
+      border-radius: 0.7rem;
+      background: var(--color-surface-soft);
+    }
+
+    .comparison-metric h4 {
+      color: var(--color-navy);
+    }
+
+    .comparison-bar {
+      background: var(--color-teal);
+    }
+
+    .comparison-bar--second {
+      background: var(--color-terracotta);
+    }
+
+    .results-table {
+      font-size: 0.85rem;
+    }
+
+    .results-table th {
+      color: var(--color-navy);
+      font-size: 0.8rem;
+    }
+
+    .results-table th,
+    .results-table td {
+      border-color: var(--color-border);
+    }
+
+    .question-index {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 1.1rem 0 1.5rem;
+    }
+
+    .question-index a {
+      display: inline-flex;
+      min-width: 2.7rem;
+      min-height: 2.35rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem 0.55rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.45rem;
+      background: var(--color-white);
+      color: var(--color-navy);
+      font-size: 0.82rem;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .question-index a:hover {
+      border-color: var(--color-teal);
+      color: var(--color-teal-dark);
+    }
+
+    .market-analysis {
+      margin-top: 3rem;
+      scroll-margin-top: 6rem;
+    }
+
+    .market-analysis-intro {
+      margin-bottom: 1.4rem;
+    }
+
+    .market-analysis-intro .eyebrow {
+      margin-bottom: 0.45rem;
+      color: var(--color-teal-dark);
+    }
+
+    .market-analysis-intro h2 {
+      margin: 0;
+    }
+
+    .market-analysis-intro > p:last-of-type {
+      max-width: 54rem;
+      margin: 0.7rem 0 0;
+      color: var(--color-muted);
+      line-height: 1.65;
+    }
+
+    .market-analysis .dashboard {
+      margin-top: 1rem;
+    }
+
+    .market-analysis .dashboard[id^="q"] {
+      scroll-margin-top: 6rem;
+    }
+
+    .market-analysis .dashboard[id^="q"]:not(#q1) {
+      display: grid;
+      grid-template-columns: minmax(14rem, 0.8fr) minmax(0, 1.2fr);
+      column-gap: clamp(1.25rem, 3vw, 2.4rem);
+      align-items: start;
+    }
+
+    .market-analysis .dashboard[id^="q"]:not(#q1) > .chart-heading {
+      grid-area: heading;
+    }
+
+    .market-analysis .dashboard[id^="q"]:not(#q1) > .question-controls {
+      grid-area: controls;
+      width: 100%;
+    }
+
+    .market-analysis .dashboard[id^="q"]:not(#q1) > .answer {
+      grid-area: answer;
+    }
+
+    .market-analysis .dashboard[id^="q"]:not(#q1) > .chart-note {
+      grid-area: note;
+    }
+
+    #q2 {
+      grid-template-areas:
+        "heading heading"
+        "answer legend"
+        "note chart";
+    }
+
+    #q2 .chart-legend {
+      grid-area: legend;
+      margin-bottom: 0;
+    }
+
+    #q2-chart,
+    #q3-chart,
+    #q4-chart,
+    #q5-chart,
+    #q6-chart {
+      grid-area: chart;
+      min-width: 0;
+      align-self: center;
+    }
+
+    #q3,
+    #q4,
+    #q5,
+    #q6 {
+      grid-template-areas:
+        "heading heading"
+        "answer chart"
+        "note chart";
+    }
+
+    #q7,
+    #q8,
+    #q9 {
+      grid-template-areas:
+        "heading heading"
+        "controls chart"
+        "answer chart"
+        "note chart";
+    }
+
+    #q10 {
+      grid-template-areas:
+        "heading heading"
+        "controls legend"
+        "answer chart"
+        "note chart";
+    }
+
+    #q7-chart,
+    #q8-chart,
+    #q9-chart,
+    #q10-chart {
+      grid-area: chart;
+      min-width: 0;
+      align-self: center;
+    }
+
+    .analysis-chart {
+      font-family: var(--font-body);
+    }
+
+    .analysis-chart .axis-label,
+    .analysis-chart.interactive-chart .axis-label {
+      font-size: 11px;
+    }
+
+    .analysis-chart .bar-positive,
+    .explore-chart .bar-positive {
+      fill: var(--color-teal);
+    }
+
+    .analysis-chart .bar-highlight,
+    .explore-chart .bar-highlight {
+      fill: var(--color-terracotta);
+    }
+
+    .explore-chart text {
+      font-family: var(--font-body);
+      font-size: 12px;
+    }
+
+    .explore-chart .axis-label {
+      font-size: 11px;
+    }
+
+    footer {
+      margin-top: 0;
+      padding: 2.4rem max(1.25rem, calc((100% - var(--content-width)) / 2));
+      background: var(--color-navy);
+      color: #E2E9E8;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .footer-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1rem 2rem;
+      max-width: var(--content-width);
+      margin: 0 auto;
+    }
+
+    .footer-brand {
+      color: var(--color-white);
+      font-size: 1rem;
+    }
+
+    .footer-brand .brand-mark {
+      color: #9DCBC5;
+    }
+
+    .footer-course,
+    .footer-source {
+      margin: 0.45rem 0 0;
+      color: #D1DCDB;
+      font-size: 0.84rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.75rem 1.15rem;
+    }
+
+    .footer-links a {
+      color: var(--color-white);
+      font-size: 0.85rem;
+      font-weight: 650;
+      text-underline-offset: 0.2em;
+    }
+
+    @media (max-width: 850px) {
+      .hero-inner {
+        grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.7fr);
+        gap: 2rem;
+      }
+
+      .primary-nav {
+        gap: 0.85rem;
+      }
+
+      .primary-nav a {
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .site-header-inner {
+        min-height: 4rem;
+      }
+
+      .primary-nav {
+        display: none;
+      }
+
+      .mobile-nav {
+        display: block;
+      }
+
+      .hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        padding: 2.7rem 0;
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: 0;
+      }
+
+      .hero-stat {
+        padding: 0.8rem 0.6rem 0.8rem 0;
+        border-top: 1px solid rgb(255 255 255 / 23%);
+        border-bottom: 0;
+      }
+
+      .hero-stat dt {
+        font-size: 0.72rem;
+      }
+
+      .hero-stat dd {
+        font-size: clamp(1.35rem, 6vw, 1.8rem);
+      }
+
+      .footer-inner {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .footer-links {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .market-analysis .dashboard[id^="q"]:not(#q1) {
+        display: block;
+      }
+
+      .market-analysis .dashboard[id^="q"]:not(#q1) > .question-controls {
+        margin-bottom: 1.25rem;
+      }
+    }
+
+    @media (max-width: 620px) {
+      main,
+      .site-header-inner,
+      .hero-inner {
+        width: min(100% - 1.25rem, var(--content-width));
+      }
+
+      main {
+        padding-top: 1.4rem;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.3rem, 11vw, 3.5rem);
+      }
+
+      .dashboard {
+        padding: 1.1rem;
+      }
+
+      .question-number {
+        min-width: 2.45rem;
+        min-height: 1.9rem;
+        margin-right: 0.45rem;
+        font-size: 0.76rem;
+        vertical-align: 0.18rem;
+      }
+
+      .market-analysis {
+        margin-top: 2rem;
+      }
+
+      .footer-links {
+        gap: 0.65rem 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="#overview" aria-label="Campus Housing Atlas home"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5c-8.1 0-14.5 6.3-14.5 14.1C5.5 27.1 20 37 20 37s14.5-9.9 14.5-19.4C34.5 9.8 28.1 3.5 20 3.5Z" fill="currentColor"/><path d="m11.5 18.4 8.5-7 8.5 7v11.2H11.5V18.4Z" fill="#F7F5EF"/><path d="M17 29.5v-8h6v8" fill="none" stroke="#182D3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg><span>Campus Housing Atlas</span></a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#explore">Explore</a>
+        <a href="#compare">Compare</a>
+        <a href="#market-analysis">Market Analysis</a>
+      </nav>
+      <details class="mobile-nav">
+        <summary><span>Menu</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
+        <nav class="mobile-nav-links" aria-label="Mobile navigation">
+          <a href="#overview">Overview</a>
+          <a href="#explore">Explore</a>
+          <a href="#compare">Compare</a>
+          <a href="#market-analysis">Market Analysis</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <section id="overview" class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">The college town housing report</p>
+        <h1 id="hero-title">Explore housing markets beyond the classroom.</h1>
+        <p class="hero-description">Campus Housing Atlas provides interactive analysis of housing affordability, home prices, sales activity, and market characteristics across college-town communities.</p>
+        <div class="hero-actions">
+          <a class="hero-button" href="#explore">Explore the Data</a>
+          <a class="hero-button hero-button--secondary" href="#market-analysis">View Market Analysis</a>
+        </div>
+        <p class="hero-scope-note">The original recorded-sale count is distinct from the <strong><span id="hero-valid-sales">—</span> sales in the inclusive $10,000–$5,000,000 valid-price scope</strong> used in most analyses.</p>
+      </div>
+      <dl class="hero-stats" aria-label="Dataset at a glance">
+        <div class="hero-stat"><dt>Recorded sales</dt><dd id="dataset-recorded-sales">—</dd></div>
+        <div class="hero-stat"><dt>Cities</dt><dd id="dataset-city-count">—</dd></div>
+        <div class="hero-stat"><dt>Campus areas</dt><dd id="dataset-campus-count">—</dd></div>
+      </dl>
+    </div>
+  </section>
+
   <main>
-    <header>
-      <p class="eyebrow">College-town home sales · 2026</p>
-      <h1>College Town Home Sales Dashboard</h1>
-      <p class="intro">Explore home sale prices across the cities in this college-town dataset. Q1 compares each city's median using all sales in the valid-price range.</p>
-    </header>
-
-    <section id="summary-cards" class="summary-cards" aria-label="Dataset summary" hidden>
-      <article class="summary-card">
-        <span class="summary-card-label">Home sales included</span>
-        <span id="overall-sales" class="summary-card-value"></span>
-      </article>
-      <article class="summary-card">
-        <span class="summary-card-label">Overall median sale price</span>
-        <span id="overall-median" class="summary-card-value"></span>
-      </article>
-      <article class="summary-card">
-        <span class="summary-card-label">Cities included</span>
-        <span id="overall-cities" class="summary-card-value"></span>
-      </article>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q1-title">
-      <div class="chart-heading">
-        <h2 id="q1-title">Q1: Which city has the highest median sale price?</h2>
-      </div>
-      <p id="q1-answer" class="answer" aria-live="polite"></p>
-      <div class="chart-heading">
-        <h3 id="chart-title">Median sale price by city (valid-price dataset)</h3>
-        <p id="summary" class="summary"></p>
-      </div>
-      <div id="status" class="status" role="status">Loading sale data…</div>
-      <div id="city-controls" class="city-picker" hidden>
-        <label for="city-select">Choose a city for details</label>
-        <select id="city-select"></select>
-      </div>
-      <p class="chart-note">The Q1 chart and answer always use every sale priced from $10,000 through $5,000,000, inclusive. The city selector only changes the detail card below.</p>
-      <div id="city-details" class="city-details" aria-live="polite" hidden>
-        <div class="metric">
-          <span class="metric-label">Median sale price</span>
-          <span id="median-price" class="metric-value"></span>
-        </div>
-        <div class="metric">
-          <span class="metric-label">Home sales</span>
-          <span id="sale-count" class="metric-value"></span>
-        </div>
-        <div class="metric">
-          <span class="metric-label">Lowest sale price</span>
-          <span id="minimum-price" class="metric-value"></span>
-        </div>
-        <div class="metric">
-          <span class="metric-label">Highest sale price</span>
-          <span id="maximum-price" class="metric-value"></span>
-        </div>
-      </div>
-      <div class="chart-area">
-        <div class="chart-axis" aria-hidden="true">
-          <span>City</span>
-          <span class="chart-axis-value">Median sale price (USD)</span>
-        </div>
-        <div id="chart" class="chart" role="list" aria-label="Median sale price by city, sorted highest to lowest"></div>
-      </div>
-      <p class="note"><strong>Calculation note:</strong> Sales below $10,000 or above $5,000,000 are excluded from Q1. City names combine city and state; repeated street addresses remain separate sales. The CSV's listing ID is the row identifier.</p>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q2-title">
-      <div class="chart-heading">
-        <h2 id="q2-title">Q2: Which city's mean is furthest above its median?</h2>
-      </div>
-      <p id="q2-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">All rows are included, without applying the price rule. The percentage gap is measured relative to each city’s median.</p>
-      <div class="chart-legend" aria-label="Chart legend">
-        <span class="legend-item"><span class="legend-mark"></span>Mean</span>
-        <span class="legend-item"><span class="legend-mark legend-mark--median"></span>Median</span>
-        <span class="legend-item"><span class="legend-mark legend-mark--winner"></span>Largest gap</span>
-      </div>
-      <div id="q2-chart" class="chart-scroll" role="group" aria-label="Mean and median sale price dumbbell chart for all cities"></div>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q3-title">
-      <div class="chart-heading">
-        <h2 id="q3-title">Q3: How does the price rule change city rankings?</h2>
-      </div>
-      <p id="q3-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">Rank 1 is the highest mean sale price. Solid labels show each city's rank before and after the inclusive $10,000-$5,000,000 rule; hover a line for exact mean prices.</p>
-      <div id="q3-chart" class="chart-scroll" role="group" aria-label="Slope chart comparing city mean sale price rankings"></div>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q4-title">
-      <div class="chart-heading">
-        <h2 id="q4-title">Q4: How did median sale prices change from 2024 to 2025?</h2>
-      </div>
-      <p id="q4-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">Campus areas use the university field. Medians use valid-price sales grouped by the year in sale_date; hover a bar for both medians.</p>
-      <div id="q4-chart" class="chart-scroll" role="group" aria-label="Diverging bar chart of campus-area median price changes"></div>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q5-title">
-      <div class="chart-heading">
-        <h2 id="q5-title">Q5: Which campus areas sell fastest and slowest?</h2>
-      </div>
-      <p id="q5-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">Median days on market is contract_date minus list_date, in days. Only valid-price rows with both dates are included; zero-day sales are retained.</p>
-      <div id="q5-chart" class="chart-scroll" role="group" aria-label="Horizontal bar chart of median days on market by campus area"></div>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q6-title">
-      <div class="chart-heading">
-        <h2 id="q6-title">Q6: How large is the property tax burden?</h2>
-      </div>
-      <p id="q6-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">Uses the combined annual tax and sale price totals from the same eligible valid-price sales. Taxes must be greater than zero and strictly less than 10% of sale price.</p>
-      <div id="q6-chart" class="chart-scroll" role="group" aria-label="Horizontal bar chart of property tax burden by campus area"></div>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q7-title">
-      <div class="chart-heading">
-        <h2 id="q7-title">Q7: Which city has the lowest median sale price by bedroom count?</h2>
-      </div>
-      <div class="question-controls">
-        <div class="question-field">
-          <label for="q7-bedrooms">Number of bedrooms</label>
-          <select id="q7-bedrooms"></select>
-        </div>
-      </div>
-      <p id="q7-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">Uses valid-price sales with exactly the selected bedroom count. Cities without qualifying sales remain visible as “No data.”</p>
-      <div id="q7-chart" role="group" aria-label="Median sale price and qualifying sales by city"></div>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q8-title">
-      <div class="chart-heading">
-        <h2 id="q8-title">Q8: Which city has the shortest median days on market in a price range?</h2>
-      </div>
-      <div class="question-controls">
-        <div class="question-field">
-          <label for="q8-minimum-price">Minimum sale price (USD)</label>
-          <input id="q8-minimum-price" type="number" min="0" step="any" inputmode="decimal">
-        </div>
-        <div class="question-field">
-          <label for="q8-maximum-price">Maximum sale price (USD)</label>
-          <input id="q8-maximum-price" type="number" min="0" step="any" inputmode="decimal">
-        </div>
-      </div>
-      <p id="q8-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">Price endpoints are inclusive; the standard $10,000–$5,000,000 valid-price rule still applies. Days on market is contract date minus list date.</p>
-      <div id="q8-chart" role="group" aria-label="Median days on market and eligible sales by city"></div>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q9-title">
-      <div class="chart-heading">
-        <h2 id="q9-title">Q9: How many sales were recorded each month?</h2>
-      </div>
-      <div class="question-controls">
-        <div class="question-field">
-          <label for="q9-city">City</label>
-          <select id="q9-city"></select>
-        </div>
-        <div class="question-field">
-          <label for="q9-year">Sale year</label>
-          <select id="q9-year"></select>
-        </div>
-      </div>
-      <p id="q9-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">Counts use every row with a sale date, regardless of sale price. Months come from sale_date and always run January through December.</p>
-      <div id="q9-chart" role="group" aria-label="Monthly home sales from January through December"></div>
-    </section>
-
-    <section class="dashboard" aria-labelledby="q10-title">
-      <div class="chart-heading">
-        <h2 id="q10-title">Q10: What is the median distance to campus for qualifying homes?</h2>
-      </div>
-      <div class="question-controls">
-        <div class="question-field">
-          <label for="q10-campus">Campus area</label>
-          <select id="q10-campus"></select>
-        </div>
-        <div class="question-field">
-          <label for="q10-budget">Maximum budget (USD)</label>
-          <input id="q10-budget" type="number" min="0" step="any" inputmode="decimal">
-        </div>
-        <div class="question-field">
-          <label for="q10-bedrooms">Minimum bedroom count</label>
-          <select id="q10-bedrooms"></select>
-        </div>
-      </div>
-      <p id="q10-answer" class="answer" aria-live="polite"></p>
-      <p class="chart-note">Uses valid-price sales at or below the selected budget and with at least the selected bedroom count. Missing distances are excluded from the median, not treated as zero.</p>
-      <div class="chart-legend" aria-label="Chart legend">
-        <span class="legend-item"><span class="legend-mark"></span>Qualifying sales</span>
-        <span class="legend-item"><span class="legend-mark legend-mark--winner"></span>Median distance</span>
-      </div>
-      <div id="q10-chart" role="group" aria-label="Histogram of qualifying property distances from campus"></div>
-    </section>
-
     <section id="explore" class="dashboard explore-dashboard" aria-labelledby="explore-title" aria-busy="true">
       <div class="chart-heading">
         <h2 id="explore-title">Explore the Housing Market</h2>
       </div>
-      <p class="explore-intro">Explore housing market characteristics by adjusting the filters. The filters below affect only this section; the graded questions above keep their own data and controls.</p>
+      <p class="explore-intro">Filter valid-price sales by place, year, price, home features, and more. Explore settings affect this dashboard only; the graded analysis keeps its independent scope and controls.</p>
       <div id="explore-status" class="status" role="status">Loading Explore data…</div>
       <div id="explore-content" hidden>
         <div class="explore-toolbar">
@@ -1773,29 +2461,6 @@
           </div>
         </section>
 
-        <section class="explore-market-section" aria-labelledby="compare-title">
-          <h3 id="compare-title">Compare Housing Markets</h3>
-          <p>Compare two cities or two campus areas using the same active non-geographic Explore filters. The current Explore city and campus selections are intentionally ignored for this comparison so they cannot exclude either location.</p>
-          <div class="compare-controls">
-            <div class="compare-field">
-              <label for="compare-mode">Compare locations by</label>
-              <select id="compare-mode">
-                <option value="city">City</option>
-                <option value="campus">Campus area</option>
-              </select>
-            </div>
-            <div class="compare-field">
-              <label id="compare-location-a-label" for="compare-location-a">First city</label>
-              <select id="compare-location-a"></select>
-            </div>
-            <div class="compare-field">
-              <label id="compare-location-b-label" for="compare-location-b">Second city</label>
-              <select id="compare-location-b"></select>
-            </div>
-          </div>
-          <div id="comparison-results" class="comparison-metrics" aria-live="polite"></div>
-        </section>
-
         <section class="explore-market-section" aria-labelledby="results-title">
           <h3 id="results-title">Housing Market Results</h3>
           <p class="results-note">Aggregated city results reflect the current Explore filters. Days on market uses list-to-contract dates; price per square foot uses only sales with positive reported living area.</p>
@@ -1822,10 +2487,253 @@
       </div>
     </section>
 
-    <footer>
-      Source: College-town home sales dataset, version 1.0 (2026). Data collected March 2026.
-    </footer>
+    <section id="compare" class="dashboard comparison-dashboard" aria-labelledby="compare-title">
+      <h2 id="compare-title">Compare Housing Markets</h2>
+      <p>Compare two cities or two campus areas using the same active non-geographic Explore filters. The current Explore city and campus selections are intentionally ignored for this comparison so they cannot exclude either location.</p>
+      <div class="compare-controls">
+        <div class="compare-field">
+          <label for="compare-mode">Compare locations by</label>
+          <select id="compare-mode">
+            <option value="city">City</option>
+            <option value="campus">Campus area</option>
+          </select>
+        </div>
+        <div class="compare-field">
+          <label id="compare-location-a-label" for="compare-location-a">First city</label>
+          <select id="compare-location-a"></select>
+        </div>
+        <div class="compare-field">
+          <label id="compare-location-b-label" for="compare-location-b">Second city</label>
+          <select id="compare-location-b"></select>
+        </div>
+      </div>
+      <div id="comparison-results" class="comparison-metrics" aria-live="polite"></div>
+    </section>
+
+    <section id="market-analysis" class="market-analysis" aria-labelledby="market-analysis-title">
+      <div class="market-analysis-intro">
+        <p class="eyebrow">Market analysis</p>
+        <h2 id="market-analysis-title">Ten questions. One housing dataset.</h2>
+        <p>Explore the graded analysis below. Each question keeps its own data scope, answer, and chart; Q7–Q10 retain independent controls.</p>
+      </div>
+      <nav class="question-index" aria-label="Market analysis question index">
+        <a href="#q1">Q1</a>
+        <a href="#q2">Q2</a>
+        <a href="#q3">Q3</a>
+        <a href="#q4">Q4</a>
+        <a href="#q5">Q5</a>
+        <a href="#q6">Q6</a>
+        <a href="#q7">Q7</a>
+        <a href="#q8">Q8</a>
+        <a href="#q9">Q9</a>
+        <a href="#q10">Q10</a>
+      </nav>
+      <section id="q1" class="dashboard" aria-labelledby="q1-title">
+        <div class="chart-heading">
+          <h2 id="q1-title"><span class="question-number">Q1</span> Which city has the highest median sale price?</h2>
+        </div>
+        <section id="summary-cards" class="summary-cards" aria-label="Dataset summary" hidden>
+          <article class="summary-card">
+            <span class="summary-card-label">Sales in valid-price scope</span>
+            <span id="overall-sales" class="summary-card-value"></span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-card-label">Overall median sale price</span>
+            <span id="overall-median" class="summary-card-value"></span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-card-label">Cities included</span>
+            <span id="overall-cities" class="summary-card-value"></span>
+          </article>
+        </section>
+        <p id="q1-answer" class="answer" aria-live="polite"></p>
+        <div class="chart-heading">
+          <h3 id="chart-title">Median sale price by city (valid-price dataset)</h3>
+          <p id="summary" class="summary"></p>
+        </div>
+        <div id="status" class="status" role="status">Loading sale data…</div>
+        <div id="city-controls" class="city-picker" hidden>
+          <label for="city-select">Choose a city for details</label>
+          <select id="city-select"></select>
+        </div>
+        <p class="chart-note">The Q1 chart and answer always use every sale priced from $10,000 through $5,000,000, inclusive. The city selector only changes the detail card below.</p>
+        <div id="city-details" class="city-details" aria-live="polite" hidden>
+          <div class="metric">
+            <span class="metric-label">Median sale price</span>
+            <span id="median-price" class="metric-value"></span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Home sales</span>
+            <span id="sale-count" class="metric-value"></span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Lowest sale price</span>
+            <span id="minimum-price" class="metric-value"></span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Highest sale price</span>
+            <span id="maximum-price" class="metric-value"></span>
+          </div>
+        </div>
+        <div class="chart-area">
+          <div class="chart-axis" aria-hidden="true">
+            <span>City</span>
+            <span class="chart-axis-value">Median sale price (USD)</span>
+          </div>
+          <div id="chart" class="chart" role="list" aria-label="Median sale price by city, sorted highest to lowest"></div>
+        </div>
+        <p class="note"><strong>Calculation note:</strong> Sales below $10,000 or above $5,000,000 are excluded from Q1. City names combine city and state; repeated street addresses remain separate sales. The CSV's listing ID is the row identifier.</p>
+      </section>
+
+      <section id="q2" class="dashboard" aria-labelledby="q2-title">
+        <div class="chart-heading">
+          <h2 id="q2-title"><span class="question-number">Q2</span> Which city's mean is furthest above its median?</h2>
+        </div>
+        <p id="q2-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">All rows are included, without applying the price rule. The percentage gap is measured relative to each city’s median.</p>
+        <div class="chart-legend" aria-label="Chart legend">
+          <span class="legend-item"><span class="legend-mark"></span>Mean</span>
+          <span class="legend-item"><span class="legend-mark legend-mark--median"></span>Median</span>
+          <span class="legend-item"><span class="legend-mark legend-mark--winner"></span>Largest gap</span>
+        </div>
+        <div id="q2-chart" class="chart-scroll" role="group" aria-label="Mean and median sale price dumbbell chart for all cities"></div>
+      </section>
+
+      <section id="q3" class="dashboard" aria-labelledby="q3-title">
+        <div class="chart-heading">
+          <h2 id="q3-title"><span class="question-number">Q3</span> How does the price rule change city rankings?</h2>
+        </div>
+        <p id="q3-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">Rank 1 is the highest mean sale price. Solid labels show each city's rank before and after the inclusive $10,000-$5,000,000 rule; hover a line for exact mean prices.</p>
+        <div id="q3-chart" class="chart-scroll" role="group" aria-label="Slope chart comparing city mean sale price rankings"></div>
+      </section>
+
+      <section id="q4" class="dashboard" aria-labelledby="q4-title">
+        <div class="chart-heading">
+          <h2 id="q4-title"><span class="question-number">Q4</span> How did median sale prices change from 2024 to 2025?</h2>
+        </div>
+        <p id="q4-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">Campus areas use the university field. Medians use valid-price sales grouped by the year in sale_date; hover a bar for both medians.</p>
+        <div id="q4-chart" class="chart-scroll" role="group" aria-label="Diverging bar chart of campus-area median price changes"></div>
+      </section>
+
+      <section id="q5" class="dashboard" aria-labelledby="q5-title">
+        <div class="chart-heading">
+          <h2 id="q5-title"><span class="question-number">Q5</span> Which campus areas sell fastest and slowest?</h2>
+        </div>
+        <p id="q5-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">Median days on market is contract_date minus list_date, in days. Only valid-price rows with both dates are included; zero-day sales are retained.</p>
+        <div id="q5-chart" class="chart-scroll" role="group" aria-label="Horizontal bar chart of median days on market by campus area"></div>
+      </section>
+
+      <section id="q6" class="dashboard" aria-labelledby="q6-title">
+        <div class="chart-heading">
+          <h2 id="q6-title"><span class="question-number">Q6</span> How large is the property tax burden?</h2>
+        </div>
+        <p id="q6-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">Uses the combined annual tax and sale price totals from the same eligible valid-price sales. Taxes must be greater than zero and strictly less than 10% of sale price.</p>
+        <div id="q6-chart" class="chart-scroll" role="group" aria-label="Horizontal bar chart of property tax burden by campus area"></div>
+      </section>
+
+      <section id="q7" class="dashboard" aria-labelledby="q7-title">
+        <div class="chart-heading">
+          <h2 id="q7-title"><span class="question-number">Q7</span> Which city has the lowest median sale price by bedroom count?</h2>
+        </div>
+        <div class="question-controls">
+          <div class="question-field">
+            <label for="q7-bedrooms">Number of bedrooms</label>
+            <select id="q7-bedrooms"></select>
+          </div>
+        </div>
+        <p id="q7-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">Uses valid-price sales with exactly the selected bedroom count. Cities without qualifying sales remain visible as “No data.”</p>
+        <div id="q7-chart" role="group" aria-label="Median sale price and qualifying sales by city"></div>
+      </section>
+
+      <section id="q8" class="dashboard" aria-labelledby="q8-title">
+        <div class="chart-heading">
+          <h2 id="q8-title"><span class="question-number">Q8</span> Which city has the shortest median days on market in a price range?</h2>
+        </div>
+        <div class="question-controls">
+          <div class="question-field">
+            <label for="q8-minimum-price">Minimum sale price (USD)</label>
+            <input id="q8-minimum-price" type="number" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="question-field">
+            <label for="q8-maximum-price">Maximum sale price (USD)</label>
+            <input id="q8-maximum-price" type="number" min="0" step="any" inputmode="decimal">
+          </div>
+        </div>
+        <p id="q8-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">Price endpoints are inclusive; the standard $10,000–$5,000,000 valid-price rule still applies. Days on market is contract date minus list date.</p>
+        <div id="q8-chart" role="group" aria-label="Median days on market and eligible sales by city"></div>
+      </section>
+
+      <section id="q9" class="dashboard" aria-labelledby="q9-title">
+        <div class="chart-heading">
+          <h2 id="q9-title"><span class="question-number">Q9</span> How many sales were recorded each month?</h2>
+        </div>
+        <div class="question-controls">
+          <div class="question-field">
+            <label for="q9-city">City</label>
+            <select id="q9-city"></select>
+          </div>
+          <div class="question-field">
+            <label for="q9-year">Sale year</label>
+            <select id="q9-year"></select>
+          </div>
+        </div>
+        <p id="q9-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">Counts use every row with a sale date, regardless of sale price. Months come from sale_date and always run January through December.</p>
+        <div id="q9-chart" role="group" aria-label="Monthly home sales from January through December"></div>
+      </section>
+
+      <section id="q10" class="dashboard" aria-labelledby="q10-title">
+        <div class="chart-heading">
+          <h2 id="q10-title"><span class="question-number">Q10</span> What is the median distance to campus for qualifying homes?</h2>
+        </div>
+        <div class="question-controls">
+          <div class="question-field">
+            <label for="q10-campus">Campus area</label>
+            <select id="q10-campus"></select>
+          </div>
+          <div class="question-field">
+            <label for="q10-budget">Maximum budget (USD)</label>
+            <input id="q10-budget" type="number" min="0" step="any" inputmode="decimal">
+          </div>
+          <div class="question-field">
+            <label for="q10-bedrooms">Minimum bedroom count</label>
+            <select id="q10-bedrooms"></select>
+          </div>
+        </div>
+        <p id="q10-answer" class="answer" aria-live="polite"></p>
+        <p class="chart-note">Uses valid-price sales at or below the selected budget and with at least the selected bedroom count. Missing distances are excluded from the median, not treated as zero.</p>
+        <div class="chart-legend" aria-label="Chart legend">
+          <span class="legend-item"><span class="legend-mark"></span>Qualifying sales</span>
+          <span class="legend-item"><span class="legend-mark legend-mark--winner"></span>Median distance</span>
+        </div>
+        <div id="q10-chart" role="group" aria-label="Histogram of qualifying property distances from campus"></div>
+      </section>
+    </section>
   </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <a class="brand footer-brand" href="#overview"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5c-8.1 0-14.5 6.3-14.5 14.1C5.5 27.1 20 37 20 37s14.5-9.9 14.5-19.4C34.5 9.8 28.1 3.5 20 3.5Z" fill="currentColor"/><path d="m11.5 18.4 8.5-7 8.5 7v11.2H11.5V18.4Z" fill="#F7F5EF"/><path d="M17 29.5v-8h6v8" fill="none" stroke="#182D3B" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg><span>Campus Housing Atlas</span></a>
+        <p class="footer-course">BDI 475: Introduction to Data Analytics Applications in Business<br>University of Illinois Urbana-Champaign</p>
+        <p class="footer-source">College-town home sales dataset, version 1.0 (2026). Data collected March 2026.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#overview">Overview</a>
+        <a href="#explore">Explore</a>
+        <a href="#compare">Compare</a>
+        <a href="#market-analysis">Market Analysis</a>
+        <a href="https://github.com/aliciachen057/campustown-home-sales-site">GitHub repository</a>
+        <a href="docs/data_description_sheet.md">Dataset documentation</a>
+      </nav>
+    </div>
+  </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="scripts/dashboard.mjs"></script>

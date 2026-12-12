@@ -1,4 +1,4 @@
-# [Your site's title]
+# Campus Housing Atlas
 
 ## Start here (delete this section before you submit)
 

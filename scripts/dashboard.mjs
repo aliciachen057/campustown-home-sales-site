@@ -60,12 +60,23 @@ function calculateDashboardData(rows) {
     ...datasets,
     questions: calculateQuestionResults(datasets),
     cities,
+    recordedSales: datasets.allRows.length,
+    cityCount: new Set(datasets.allRows.map((row) => row.cityLabel)).size,
+    campusCount: new Set(datasets.allRows.map((row) => row.university)).size,
     includedSales: datasets.validPriceRows.length,
     overallMedian: median(datasets.validPriceRows.map((row) => row.salePrice))
   };
 }
 
 function renderSummary(data) {
+  document.querySelector("#dataset-recorded-sales").textContent =
+    data.recordedSales.toLocaleString("en-US");
+  document.querySelector("#dataset-city-count").textContent =
+    data.cityCount.toLocaleString("en-US");
+  document.querySelector("#dataset-campus-count").textContent =
+    data.campusCount.toLocaleString("en-US");
+  document.querySelector("#hero-valid-sales").textContent =
+    data.includedSales.toLocaleString("en-US");
   document.querySelector("#overall-sales").textContent =
     data.includedSales.toLocaleString("en-US");
   document.querySelector("#overall-median").textContent =
