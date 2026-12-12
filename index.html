@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>College Town Home Sales Dashboard</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
       color-scheme: light;
@@ -671,18 +672,412 @@
       fill: #e58b45;
     }
 
-    .explore-future-layout {
+    .explore-market-section {
       margin-top: 1rem;
       padding: 1rem;
-      border: 1px dashed #cbd5e1;
+      border: 1px solid #e1e7ef;
       border-radius: 0.75rem;
-      color: #66738a;
-      font-size: 0.85rem;
-      text-align: center;
+      background: #fff;
     }
 
-    .explore-future-layout p {
+    .explore-market-section > p {
+      color: #66738a;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .explore-market-section h3 {
+      margin-bottom: 0.45rem;
+    }
+
+    .explore-map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 0.8fr);
+      gap: 1rem;
+      align-items: stretch;
+      margin-top: 1rem;
+    }
+
+    #explore-map {
+      width: 100%;
+      height: 25rem;
+      min-width: 0;
+      border: 1px solid #dfe5ef;
+      border-radius: 0.7rem;
+      background: #e9f0f3;
+      z-index: 0;
+    }
+
+    #explore-map.is-fallback-map {
+      height: auto;
+      aspect-ratio: 1.75 / 1;
+    }
+
+    .explore-map-controls {
+      display: grid;
+      align-content: start;
+      gap: 0.8rem;
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid #e1e7ef;
+      border-radius: 0.7rem;
+      background: #f8fafc;
+    }
+
+    .explore-map-controls label,
+    .compare-field label {
+      color: #33425c;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .explore-map-controls select,
+    .compare-field select {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.65rem;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.45rem;
+      background: #fff;
+      color: #172033;
+      font: inherit;
+    }
+
+    .explore-map-controls select:focus-visible,
+    .compare-field select:focus-visible,
+    .sort-button:focus-visible {
+      outline: 3px solid rgb(75 166 154 / 35%);
+      outline-offset: 2px;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
       margin: 0;
+      color: #536078;
+      font-size: 0.82rem;
+    }
+
+    .map-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .map-legend-mark {
+      width: 0.8rem;
+      height: 0.8rem;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #287d76;
+      box-shadow: 0 0 0 1px #287d76;
+    }
+
+    .map-legend-mark--selected {
+      background: #e58b45;
+      box-shadow: 0 0 0 1px #a74e1d;
+    }
+
+    .map-message {
+      margin: 0;
+      color: #536078;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .compare-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0;
+    }
+
+    .compare-field {
+      display: grid;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .comparison-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .comparison-metric {
+      min-width: 0;
+      padding: 0.9rem;
+      border: 1px solid #e1e7ef;
+      border-radius: 0.65rem;
+      background: #f8fafc;
+    }
+
+    .comparison-metric h4 {
+      margin: 0 0 0.65rem;
+      color: #33425c;
+      font-size: 0.9rem;
+    }
+
+    .comparison-market {
+      display: grid;
+      gap: 0.25rem;
+      margin-top: 0.55rem;
+    }
+
+    .comparison-market-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      color: #536078;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .comparison-market-label strong {
+      color: #172033;
+      text-align: right;
+    }
+
+    .comparison-bar-track {
+      height: 0.55rem;
+      overflow: hidden;
+      border-radius: 1rem;
+      background: #e4eaf0;
+    }
+
+    .comparison-bar {
+      height: 100%;
+      border-radius: inherit;
+      background: #287d76;
+    }
+
+    .comparison-bar--second {
+      background: #e58b45;
+    }
+
+    .comparison-difference {
+      margin: 0.65rem 0 0;
+      color: #66738a;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .results-note {
+      margin: 0.35rem 0 0.9rem;
+      color: #66738a;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .results-status {
+      margin: 0.75rem 0;
+      color: #536078;
+      font-size: 0.9rem;
+    }
+
+    .results-table-wrap {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      color: #33425c;
+      font-size: 0.78rem;
+    }
+
+    .results-table th,
+    .results-table td {
+      padding: 0.55rem 0.35rem;
+      border-bottom: 1px solid #e1e7ef;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .results-table th:first-child,
+    .results-table th:nth-child(2),
+    .results-table td:first-child,
+    .results-table td:nth-child(2) {
+      text-align: left;
+    }
+
+    .results-table th {
+      color: #536078;
+      font-size: 0.72rem;
+      vertical-align: bottom;
+    }
+
+    .sort-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      max-width: 100%;
+      padding: 0.2rem;
+      border: 0;
+      border-radius: 0.25rem;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 800;
+      text-align: inherit;
+      cursor: pointer;
+    }
+
+    .sort-button svg {
+      flex: 0 0 auto;
+      width: 0.8rem;
+      height: 0.8rem;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    .sort-button[aria-pressed="true"] {
+      color: #246b65;
+    }
+
+    .mobile-cell-label {
+      display: none;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .leaflet-popup-content {
+      line-height: 1.5;
+    }
+
+    .leaflet-marker-icon:focus-visible,
+    .leaflet-interactive:focus-visible {
+      outline: 3px solid #152238;
+      outline-offset: 3px;
+    }
+
+    .explore-map-controls button {
+      justify-self: start;
+    }
+
+    .explore-map-controls p {
+      margin: 0;
+    }
+
+    .map-zoom-controls {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .map-zoom-controls button {
+      min-width: 2.4rem;
+      min-height: 2.4rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.4rem;
+      background: #fff;
+      color: #172033;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .map-zoom-controls button:focus-visible {
+      outline: 3px solid rgb(75 166 154 / 35%);
+      outline-offset: 2px;
+    }
+
+    .fallback-map-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .fallback-map-land {
+      fill: #f9f5e9;
+      stroke: #8c9aaa;
+      stroke-width: 1.4;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .fallback-map-grid {
+      stroke: #b7c5cf;
+      stroke-width: 0.7;
+      stroke-dasharray: 3 4;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .fallback-map-leader {
+      stroke: #68788a;
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .fallback-map-anchor {
+      fill: #fff;
+      stroke: #536078;
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .fallback-map-marker {
+      cursor: pointer;
+    }
+
+    .fallback-map-svg {
+      cursor: grab;
+    }
+
+    .fallback-map-svg:active {
+      cursor: grabbing;
+    }
+
+    .fallback-map-marker-hit-area {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 12px;
+      pointer-events: all;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .fallback-map-marker-dot {
+      fill: #287d76;
+      stroke: #fff;
+      stroke-width: 2;
+      pointer-events: none;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .fallback-map-marker.is-selected .fallback-map-marker-dot {
+      fill: #e58b45;
+      stroke: #a74e1d;
+      stroke-width: 3;
+    }
+
+    .fallback-map-marker:focus-visible .fallback-map-marker-dot {
+      stroke: #152238;
+      stroke-width: 4;
+    }
+
+    .fallback-map-credit {
+      fill: #536078;
+      font-size: 8px;
+      font-family: inherit;
+    }
+
+    #explore-map-details {
+      white-space: pre-line;
     }
 
     .chart-empty {
@@ -914,6 +1309,102 @@
 
       .chart-scroll .analysis-chart .axis-label {
         font-size: 9px;
+      }
+    }
+
+    @media (max-width: 850px) {
+      .explore-map-layout {
+        grid-template-columns: minmax(0, 1.35fr) minmax(12rem, 0.8fr);
+      }
+
+      .results-table thead {
+        display: block;
+        width: 100%;
+      }
+
+      .results-table thead tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem;
+        margin-bottom: 0.65rem;
+      }
+
+      .results-table thead th {
+        display: block;
+        min-width: 0;
+        padding: 0.35rem;
+        border: 1px solid #dfe5ef;
+        border-radius: 0.4rem;
+        background: #fff;
+        text-align: left;
+      }
+
+      .results-table thead th button {
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 2rem;
+      }
+
+      .results-table,
+      .results-table tbody {
+        display: block;
+        width: 100%;
+      }
+
+      .results-table tbody {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+      }
+
+      .results-table tr {
+        display: block;
+        min-width: 0;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid #e1e7ef;
+        border-radius: 0.65rem;
+        background: #fff;
+      }
+
+      .results-table td {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.35rem 0;
+        border-bottom: 1px solid #edf1f5;
+        text-align: right !important;
+      }
+
+      .results-table td:last-child {
+        border-bottom: 0;
+      }
+
+      .mobile-cell-label {
+        display: inline;
+        color: #66738a;
+        font-weight: 700;
+        text-align: left;
+      }
+
+    }
+
+    @media (max-width: 620px) {
+      .explore-map-layout,
+      .compare-controls {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      #explore-map {
+        height: 21rem;
+      }
+
+      .comparison-metrics,
+      .results-table tbody {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .results-table td {
+        font-size: 0.82rem;
       }
     }
   </style>
@@ -1257,9 +1748,77 @@
             <div id="explore-month-chart" class="explore-chart" role="group" aria-label="Monthly home sales activity"></div>
           </article>
         </div>
-        <div class="explore-future-layout">
-          <p>Additional exploration space is reserved for a map, side-by-side comparison, and sortable results table in a future round.</p>
-        </div>
+        <section class="explore-market-section" aria-labelledby="explore-map-title">
+          <h3 id="explore-map-title">Interactive map of college-town markets</h3>
+          <p>Marker positions use each city’s median latitude and median longitude from valid coordinate pairs across all recorded sales. Marker sale statistics use valid-price records matching the other active Explore filters. In the local fallback, nearby markers use connector lines to remain individually selectable; each line starts at the exact median-coordinate location.</p>
+          <div class="explore-map-layout">
+            <div id="explore-map" role="region" aria-label="Interactive map of the 18 cities in the dataset"></div>
+            <div class="explore-map-controls">
+              <p class="map-legend" aria-label="Map marker legend">
+                <span><span class="map-legend-mark" aria-hidden="true"></span>Not selected</span>
+                <span><span class="map-legend-mark map-legend-mark--selected" aria-hidden="true"></span>Selected</span>
+              </p>
+              <div class="map-zoom-controls" role="group" aria-label="Map zoom controls">
+                <button id="explore-map-zoom-in" type="button" aria-label="Zoom in">+</button>
+                <button id="explore-map-zoom-out" type="button" aria-label="Zoom out">-</button>
+                <button id="explore-map-reset-view" type="button">Reset map view</button>
+              </div>
+              <label for="explore-map-city">Choose a city without using the map</label>
+              <select id="explore-map-city"><option value="">No city selected</option></select>
+              <button id="explore-clear-map" class="explore-button explore-button--secondary" type="button">Clear map selection</button>
+              <p id="explore-map-status" class="map-message" role="status" aria-live="polite"></p>
+              <p id="explore-map-details" class="map-message" aria-live="polite"></p>
+              <p class="map-message">Select a marker or use the city selector. The map can be zoomed and panned.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="explore-market-section" aria-labelledby="compare-title">
+          <h3 id="compare-title">Compare Housing Markets</h3>
+          <p>Compare two cities or two campus areas using the same active non-geographic Explore filters. The current Explore city and campus selections are intentionally ignored for this comparison so they cannot exclude either location.</p>
+          <div class="compare-controls">
+            <div class="compare-field">
+              <label for="compare-mode">Compare locations by</label>
+              <select id="compare-mode">
+                <option value="city">City</option>
+                <option value="campus">Campus area</option>
+              </select>
+            </div>
+            <div class="compare-field">
+              <label id="compare-location-a-label" for="compare-location-a">First city</label>
+              <select id="compare-location-a"></select>
+            </div>
+            <div class="compare-field">
+              <label id="compare-location-b-label" for="compare-location-b">Second city</label>
+              <select id="compare-location-b"></select>
+            </div>
+          </div>
+          <div id="comparison-results" class="comparison-metrics" aria-live="polite"></div>
+        </section>
+
+        <section class="explore-market-section" aria-labelledby="results-title">
+          <h3 id="results-title">Housing Market Results</h3>
+          <p class="results-note">Aggregated city results reflect the current Explore filters. Days on market uses list-to-contract dates; price per square foot uses only sales with positive reported living area.</p>
+          <p id="results-status" class="results-status" role="status" aria-live="polite"></p>
+          <div class="results-table-wrap">
+            <table id="explore-results-table" class="results-table">
+              <caption class="visually-hidden">Housing market results aggregated by city using the current Explore filters</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-sort-column="cityLabel" aria-sort="none"><button class="sort-button" type="button" data-sort-key="cityLabel" aria-label="Sort by city and state">City and state<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="campus" aria-sort="none"><button class="sort-button" type="button" data-sort-key="campus" aria-label="Sort by campus area">Campus area<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="sales" aria-sort="none"><button class="sort-button" type="button" data-sort-key="sales" aria-label="Sort by number of sales">Sales<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianSalePrice" aria-sort="descending"><button class="sort-button" type="button" data-sort-key="medianSalePrice" aria-label="Sort by median sale price, descending" aria-pressed="true">Median price<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianDaysOnMarket" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianDaysOnMarket" aria-label="Sort by median days on market">Median days<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianDistance" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianDistance" aria-label="Sort by median distance to campus">Median miles<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianLivingArea" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianLivingArea" aria-label="Sort by median living area">Median sq ft<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                  <th scope="col" data-sort-column="medianPricePerSquareFoot" aria-sort="none"><button class="sort-button" type="button" data-sort-key="medianPricePerSquareFoot" aria-label="Sort by median price per square foot">Median $/sq ft<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M4 10V2m0 0L1.5 4.5M4 2l2.5 2.5M9 2v8m0 0L6.5 7.5M9 10l2.5-2.5"></path></svg></button></th>
+                </tr>
+              </thead>
+              <tbody id="explore-results-body"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -1268,6 +1827,7 @@
     </footer>
   </main>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="scripts/dashboard.mjs"></script>
 </body>
 </html>
