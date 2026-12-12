@@ -121,6 +121,8 @@ export function prepareDataset(rows) {
       salePrice: parseOptionalNumber(row.sale_price),
       annualTax: parseOptionalNumber(row.tax_annual_amount),
       bedrooms: parseOptionalNumber(row.beds),
+      latitudeDegrees: parseOptionalNumber(row.latitude),
+      longitudeDegrees: parseOptionalNumber(row.longitude),
       milesToCampus: parseOptionalNumber(row.miles_to_campus),
       livingAreaSqft: parseOptionalNumber(row.living_area_sqft),
       cityLabel: city && state ? `${city}, ${state}` : null,
@@ -343,6 +345,175 @@ export function calculateExploreResults(rows, filters, bounds = getExploreBounds
     ),
     monthlySales
   };
+}
+
+export function aggregateExploreMapCities(allRows, validPriceRows) {
+  const locations = new Map();
+  allRows.forEach((row) => {
+    if (!row.cityLabel) {
+      return;
+    }
+    if (!locations.has(row.cityLabel)) {
+      locations.set(row.cityLabel, { latitudes: [], longitudes: [], campuses: new Set() });
+    }
+    const location = locations.get(row.cityLabel);
+    if (
+      Number.isFinite(row.latitudeDegrees) &&
+      row.latitudeDegrees >= -90 &&
+      row.latitudeDegrees <= 90 &&
+      Number.isFinite(row.longitudeDegrees) &&
+      row.longitudeDegrees >= -180 &&
+      row.longitudeDegrees <= 180
+    ) {
+      location.latitudes.push(row.latitudeDegrees);
+      location.longitudes.push(row.longitudeDegrees);
+    }
+    if (row.university) {
+      location.campuses.add(row.university);
+    }
+  });
+
+  const sales = new Map();
+  validPriceRows.forEach((row) => {
+    if (!row.cityLabel) {
+      return;
+    }
+    if (!sales.has(row.cityLabel)) {
+      sales.set(row.cityLabel, []);
+    }
+    sales.get(row.cityLabel).push(row.salePrice);
+  });
+
+  return [...locations.entries()]
+    .map(([cityLabel, location]) => {
+      const prices = sales.get(cityLabel) ?? [];
+      return {
+        cityLabel,
+        latitude: median(location.latitudes),
+        longitude: median(location.longitudes),
+        campuses: [...location.campuses].sort((a, b) => a.localeCompare(b)),
+        sales: prices.length,
+        medianSalePrice: median(prices)
+      };
+    })
+    .filter((city) => city.latitude !== null && city.longitude !== null)
+    .sort((a, b) => a.cityLabel.localeCompare(b.cityLabel));
+}
+
+function summarizeExploreMarket(rows, mode, location) {
+  const matches = rows.filter((row) =>
+    mode === "city" ? row.cityLabel === location : row.university === location
+  );
+  const livingAreas = matches
+    .map((row) => row.livingAreaSqft)
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const pricePerSquareFoot = matches
+    .filter((row) => Number.isFinite(row.livingAreaSqft) && row.livingAreaSqft > 0)
+    .map((row) => row.salePrice / row.livingAreaSqft);
+  return {
+    location,
+    sales: matches.length,
+    medianSalePrice: median(matches.map((row) => row.salePrice)),
+    medianDaysOnMarket: median(matches
+      .map((row) => row.daysOnMarket)
+      .filter(Number.isFinite)),
+    medianDistance: median(matches
+      .map((row) => row.milesToCampus)
+      .filter(Number.isFinite)),
+    medianLivingArea: median(livingAreas),
+    medianPricePerSquareFoot: median(pricePerSquareFoot)
+  };
+}
+
+export function calculateExploreMarketComparison(
+  rows, filters, mode, locationA, locationB, bounds = getExploreBounds(rows)
+) {
+  if (!["city", "campus"].includes(mode)) {
+    throw new RangeError("Choose either city or campus comparison mode.");
+  }
+  const candidates = uniqueValues(rows, mode === "city" ? "cityLabel" : "university");
+  if (!candidates.includes(locationA) || !candidates.includes(locationB)) {
+    throw new RangeError("Choose two locations available in the selected comparison mode.");
+  }
+
+  const comparisonRows = filterExploreRows(
+    rows,
+    { ...filters, campus: "", city: "" },
+    bounds
+  );
+  return {
+    mode,
+    locationA: summarizeExploreMarket(comparisonRows, mode, locationA),
+    locationB: summarizeExploreMarket(comparisonRows, mode, locationB)
+  };
+}
+
+export function summarizeExploreCityResults(rows) {
+  const groups = new Map();
+  rows.forEach((row) => {
+    if (!row.cityLabel) {
+      return;
+    }
+    if (!groups.has(row.cityLabel)) {
+      groups.set(row.cityLabel, { rows: [], campuses: new Set() });
+    }
+    const group = groups.get(row.cityLabel);
+    group.rows.push(row);
+    if (row.university) {
+      group.campuses.add(row.university);
+    }
+  });
+
+  return [...groups.entries()].map(([cityLabel, group]) => {
+    const sales = group.rows;
+    const pricePerSquareFoot = sales
+      .filter((row) => Number.isFinite(row.livingAreaSqft) && row.livingAreaSqft > 0)
+      .map((row) => row.salePrice / row.livingAreaSqft);
+    return {
+      cityLabel,
+      campus: [...group.campuses].sort((a, b) => a.localeCompare(b)).join(", "),
+      sales: sales.length,
+      medianSalePrice: median(sales.map((row) => row.salePrice)),
+      medianDaysOnMarket: median(sales
+        .map((row) => row.daysOnMarket)
+        .filter(Number.isFinite)),
+      medianDistance: median(sales
+        .map((row) => row.milesToCampus)
+        .filter(Number.isFinite)),
+      medianLivingArea: median(sales
+        .map((row) => row.livingAreaSqft)
+        .filter((value) => Number.isFinite(value) && value > 0)),
+      medianPricePerSquareFoot: median(pricePerSquareFoot)
+    };
+  });
+}
+
+const cityResultSortKeys = new Set([
+  "cityLabel", "campus", "sales", "medianSalePrice", "medianDaysOnMarket",
+  "medianDistance", "medianLivingArea", "medianPricePerSquareFoot"
+]);
+
+export function sortExploreCityResults(rows, key = "medianSalePrice", direction = "desc") {
+  if (!cityResultSortKeys.has(key) || !["asc", "desc"].includes(direction)) {
+    throw new RangeError("Choose a supported city-results sort and direction.");
+  }
+  const sign = direction === "asc" ? 1 : -1;
+  return [...rows].sort((left, right) => {
+    const a = left[key];
+    const b = right[key];
+    const aMissing = a === null || a === undefined || !Number.isFinite(a) && typeof a !== "string";
+    const bMissing = b === null || b === undefined || !Number.isFinite(b) && typeof b !== "string";
+    if (aMissing || bMissing) {
+      return aMissing === bMissing ? left.cityLabel.localeCompare(right.cityLabel) :
+        aMissing ? 1 : -1;
+    }
+    const compared = typeof a === "string" && typeof b === "string"
+      ? a.localeCompare(b)
+      : a - b;
+    return compared === 0
+      ? left.cityLabel.localeCompare(right.cityLabel)
+      : compared * sign;
+  });
 }
 
 function summarizeCityPrices(rows) {

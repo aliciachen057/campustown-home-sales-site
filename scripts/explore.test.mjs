@@ -2,16 +2,22 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  aggregateExploreMapCities,
+  calculateExploreMarketComparison,
   calculateExploreResults,
   filterExploreRows,
   getExploreBounds,
   MAX_VALID_SALE_PRICE,
   MIN_VALID_SALE_PRICE,
   parseCsv,
-  prepareDataset
+  prepareDataset,
+  sortExploreCityResults,
+  summarizeExploreCityResults
 } from "./data_processing.mjs";
 import {
+  parseExploreComparisonUrlState,
   parseExploreUrlState,
+  serializeExploreComparisonState,
   serializeExploreFilters
 } from "./explore_dashboard.mjs";
 
@@ -199,6 +205,139 @@ test("empty results return unavailable metrics and empty chart data", () => {
   assert.ok(result.monthlySales.every((month) => month.sales === 0));
 });
 
+test("map city locations use medians of valid coordinate pairs without dropping sales", async () => {
+  const csv = await readFile(
+    new URL("../data/college_town_home_sales.csv", import.meta.url), "utf8"
+  );
+  const data = prepareDataset(parseCsv(csv));
+  const cities = aggregateExploreMapCities(data.allRows, data.validPriceRows);
+  assert.equal(cities.length, 18);
+  const cityResults = summarizeExploreCityResults(data.validPriceRows);
+  assert.equal(cityResults.length, 18);
+  assert.equal(cityResults.reduce((total, city) => total + city.sales, 0), 35371);
+  assert.ok(cities.every((city) =>
+    Number.isFinite(city.latitude) && Number.isFinite(city.longitude) &&
+    city.latitude >= -90 && city.latitude <= 90 &&
+    city.longitude >= -180 && city.longitude <= 180
+  ));
+
+  const synthetic = prepareDataset([
+    row({ listing_id: "1", latitude: "40", longitude: "-90" }),
+    row({ listing_id: "2", latitude: "42", longitude: "-92" }),
+    row({ listing_id: "3", latitude: "91", longitude: "-94" })
+  ]);
+  const location = aggregateExploreMapCities(
+    synthetic.allRows, synthetic.validPriceRows
+  )[0];
+  assert.deepEqual([location.latitude, location.longitude], [41, -91]);
+  assert.equal(location.sales, 3);
+  assert.equal(location.medianSalePrice, 10000);
+});
+
+test("market comparisons apply non-geographic filters equally and report empty markets", () => {
+  const data = prepareDataset([
+    row({ listing_id: "a1", city: "Alpha", state: "AA", university: "Campus A",
+      sale_price: "100000", living_area_sqft: "1000", miles_to_campus: "1",
+      sale_date: "2024-01-15" }),
+    row({ listing_id: "a2", city: "Alpha", state: "AA", university: "Campus A",
+      sale_price: "200000", living_area_sqft: "2000", miles_to_campus: "2",
+      list_date: "", contract_date: "" }),
+    row({ listing_id: "b1", city: "Beta", state: "BB", university: "Campus B",
+      sale_price: "300000", living_area_sqft: "3000", miles_to_campus: "3" }),
+    row({ listing_id: "b2", city: "Beta", state: "BB", university: "Campus B",
+      sale_price: "400000", living_area_sqft: "0", miles_to_campus: "4",
+      has_garage: "0" })
+  ]);
+  const bounds = getExploreBounds(data.validPriceRows);
+  const filters = {
+    ...defaultFilters(bounds),
+    campus: "Campus A",
+    city: "Alpha, AA",
+    garage: "yes"
+  };
+  const cities = calculateExploreMarketComparison(
+    data.validPriceRows, filters, "city", "Alpha, AA", "Beta, BB", bounds
+  );
+  assert.equal(cities.locationA.sales, 2);
+  assert.equal(cities.locationA.medianSalePrice, 150000);
+  assert.equal(cities.locationA.medianDaysOnMarket, 4);
+  assert.equal(cities.locationA.medianDistance, 1.5);
+  assert.equal(cities.locationA.medianLivingArea, 1500);
+  assert.equal(cities.locationA.medianPricePerSquareFoot, 100);
+  assert.equal(cities.locationB.sales, 1);
+  assert.equal(cities.locationB.medianSalePrice, 300000);
+
+  const campuses = calculateExploreMarketComparison(
+    data.validPriceRows, filters, "campus", "Campus A", "Campus B", bounds
+  );
+  assert.equal(campuses.locationA.sales, 2);
+  assert.equal(campuses.locationB.sales, 1);
+
+  const oneMarket = calculateExploreMarketComparison(
+    data.validPriceRows, { ...filters, year: 2024 },
+    "city", "Alpha, AA", "Beta, BB", bounds
+  );
+  assert.equal(oneMarket.locationA.sales, 1);
+  assert.equal(oneMarket.locationB.sales, 0);
+  assert.equal(oneMarket.locationB.medianSalePrice, null);
+
+  const noMatches = calculateExploreMarketComparison(
+    data.validPriceRows, { ...filters, year: 2099 },
+    "city", "Alpha, AA", "Beta, BB", bounds
+  );
+  assert.equal(noMatches.locationA.sales, 0);
+  assert.equal(noMatches.locationA.medianSalePrice, null);
+  assert.equal(noMatches.locationB.medianPricePerSquareFoot, null);
+});
+
+test("city results aggregate filtered sales and sort numerically with missing values last", () => {
+  const alphaSales = Array.from({ length: 10 }, (_, index) =>
+    row({
+      listing_id: `alpha-${index}`,
+      city: "Alpha",
+      state: "AA",
+      university: "Campus A",
+      sale_price: index === 9 ? "400000" : "200000",
+      living_area_sqft: "1000"
+    })
+  );
+  const data = prepareDataset([
+    ...alphaSales,
+    row({ listing_id: "1", city: "Zulu", state: "ZZ", university: "Campus Z",
+      sale_price: "200000", living_area_sqft: "1000" }),
+    row({ listing_id: "3", city: "Beta", state: "BB", university: "Campus B",
+      sale_price: "100000", living_area_sqft: "0", list_date: "", contract_date: "" })
+  ]);
+  const results = summarizeExploreCityResults(data.validPriceRows);
+  assert.deepEqual(
+    sortExploreCityResults(results, "cityLabel", "asc").map((item) => item.cityLabel),
+    ["Alpha, AA", "Beta, BB", "Zulu, ZZ"]
+  );
+  assert.deepEqual(
+    sortExploreCityResults(results, "sales", "desc").map((item) => item.cityLabel),
+    ["Alpha, AA", "Beta, BB", "Zulu, ZZ"]
+  );
+  assert.deepEqual(
+    sortExploreCityResults(results, "sales", "asc").map((item) => item.cityLabel),
+    ["Beta, BB", "Zulu, ZZ", "Alpha, AA"]
+  );
+  assert.deepEqual(
+    sortExploreCityResults(results, "medianSalePrice", "asc")
+      .map((item) => item.cityLabel),
+    ["Beta, BB", "Alpha, AA", "Zulu, ZZ"]
+  );
+  assert.deepEqual(
+    sortExploreCityResults(results, "medianDaysOnMarket", "desc")
+      .map((item) => item.cityLabel),
+    ["Alpha, AA", "Zulu, ZZ", "Beta, BB"]
+  );
+  assert.deepEqual(
+    sortExploreCityResults(results, "medianDaysOnMarket", "asc")
+      .map((item) => item.cityLabel),
+    ["Alpha, AA", "Zulu, ZZ", "Beta, BB"]
+  );
+});
+
 test("Explore rejects price and reversed range values outside its fixed scope", () => {
   const data = prepareDataset([
     row(),
@@ -247,6 +386,35 @@ test("share URLs preserve every Explore filter and round-trip the same state", (
   const restored = parseExploreUrlState(query, data.validPriceRows, bounds);
   assert.deepEqual(restored, filters);
   assert.equal(new URLSearchParams(query).get("keep"), "ok");
+});
+
+test("comparison mode and locations round-trip through share URLs", () => {
+  const rows = [
+    { cityLabel: "Champaign, IL", university: "Illinois" },
+    { cityLabel: "Davis, CA", university: "UC Davis" },
+    { cityLabel: "Urbana, IL", university: "Illinois" },
+    { cityLabel: "Lafayette, IN", university: "Purdue" }
+  ];
+  const initial = parseExploreComparisonUrlState("", rows);
+  assert.deepEqual(initial, {
+    mode: "city",
+    locationA: "Champaign, IL",
+    locationB: "Davis, CA"
+  });
+  const query = serializeExploreComparisonState({
+    mode: "campus",
+    locationA: "Illinois",
+    locationB: "Purdue"
+  }, "?existing=value").toString();
+  assert.equal(new URLSearchParams(query).get("existing"), "value");
+  assert.deepEqual(parseExploreComparisonUrlState(query, rows), {
+    mode: "campus",
+    locationA: "Illinois",
+    locationB: "Purdue"
+  });
+  assert.deepEqual(parseExploreComparisonUrlState(
+    "?compareMode=invalid&compareA=unknown&compareB=unknown", rows
+  ), initial);
 });
 
 test("invalid and conflicting share URL values safely fall back to defaults", () => {
