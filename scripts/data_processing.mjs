@@ -122,6 +122,7 @@ export function prepareDataset(rows) {
       annualTax: parseOptionalNumber(row.tax_annual_amount),
       bedrooms: parseOptionalNumber(row.beds),
       milesToCampus: parseOptionalNumber(row.miles_to_campus),
+      livingAreaSqft: parseOptionalNumber(row.living_area_sqft),
       cityLabel: city && state ? `${city}, ${state}` : null,
       daysOnMarket: calculateDaysOnMarket(row.list_date, row.contract_date),
       saleYear: saleDate?.year ?? null,
@@ -204,6 +205,144 @@ export function uniqueValues(rows, key) {
   return [...new Set(rows
     .map((row) => row[key])
     .filter((value) => value !== null && value !== undefined && value !== ""))];
+}
+
+function featureValue(value) {
+  const normalized = String(value ?? "").trim();
+  if (normalized === "1") {
+    return "yes";
+  }
+  if (normalized === "0") {
+    return "no";
+  }
+  return "unknown";
+}
+
+export function getExploreBounds(rows) {
+  const distances = rows.map((row) => row.milesToCampus).filter(Number.isFinite);
+  const livingAreas = rows
+    .map((row) => row.livingAreaSqft)
+    .filter((value) => Number.isFinite(value) && value > 0);
+  return {
+    distance: { minimum: minimum(distances), maximum: maximum(distances) },
+    livingArea: { minimum: minimum(livingAreas), maximum: maximum(livingAreas) }
+  };
+}
+
+export function filterExploreRows(rows, filters, bounds = getExploreBounds(rows)) {
+  const { minimumPrice, maximumPrice, minimumDistance, maximumDistance,
+    minimumLivingArea, maximumLivingArea } = filters;
+  if (
+    !Number.isFinite(minimumPrice) ||
+    !Number.isFinite(maximumPrice) ||
+    minimumPrice < MIN_VALID_SALE_PRICE ||
+    maximumPrice > MAX_VALID_SALE_PRICE ||
+    minimumPrice > maximumPrice
+  ) {
+    throw new RangeError("Enter a valid inclusive price range within the standard price limits.");
+  }
+  if (
+    !Number.isFinite(minimumDistance) ||
+    !Number.isFinite(maximumDistance) ||
+    minimumDistance > maximumDistance ||
+    minimumDistance < bounds.distance.minimum ||
+    maximumDistance > bounds.distance.maximum
+  ) {
+    throw new RangeError("Enter a valid inclusive campus-distance range.");
+  }
+  if (
+    !Number.isFinite(minimumLivingArea) ||
+    !Number.isFinite(maximumLivingArea) ||
+    minimumLivingArea > maximumLivingArea ||
+    minimumLivingArea < bounds.livingArea.minimum ||
+    maximumLivingArea > bounds.livingArea.maximum
+  ) {
+    throw new RangeError("Enter a valid inclusive living-area range.");
+  }
+
+  const distanceActive =
+    minimumDistance !== bounds.distance.minimum ||
+    maximumDistance !== bounds.distance.maximum;
+  const livingAreaActive =
+    minimumLivingArea !== bounds.livingArea.minimum ||
+    maximumLivingArea !== bounds.livingArea.maximum;
+
+  return rows.filter((row) =>
+    row.salePrice >= minimumPrice &&
+    row.salePrice <= maximumPrice &&
+    (!filters.campus || row.university === filters.campus) &&
+    (!filters.city || row.cityLabel === filters.city) &&
+    (filters.year === null || filters.year === "" || row.saleYear === filters.year) &&
+    (filters.bedrooms === null || row.bedrooms === filters.bedrooms) &&
+    (!distanceActive || (
+      Number.isFinite(row.milesToCampus) &&
+      row.milesToCampus >= minimumDistance &&
+      row.milesToCampus <= maximumDistance
+    )) &&
+    (!livingAreaActive || (
+      Number.isFinite(row.livingAreaSqft) &&
+      row.livingAreaSqft > 0 &&
+      row.livingAreaSqft >= minimumLivingArea &&
+      row.livingAreaSqft <= maximumLivingArea
+    )) &&
+    ["garage", "basement", "fireplace"].every((feature) =>
+      !filters[feature] || filters[feature] === "any" ||
+      featureValue(row[`has_${feature}`]) === filters[feature]
+    )
+  );
+}
+
+export function calculateExploreResults(rows, filters, bounds = getExploreBounds(rows)) {
+  const filteredRows = filterExploreRows(rows, filters, bounds);
+  const pricePerSquareFoot = filteredRows
+    .filter((row) =>
+      Number.isFinite(row.livingAreaSqft) && row.livingAreaSqft > 0)
+    .map((row) => row.salePrice / row.livingAreaSqft);
+  const groupedCityPrices = new Map();
+  filteredRows.forEach((row) => {
+    if (!row.cityLabel) {
+      return;
+    }
+    if (!groupedCityPrices.has(row.cityLabel)) {
+      groupedCityPrices.set(row.cityLabel, []);
+    }
+    groupedCityPrices.get(row.cityLabel).push(row.salePrice);
+  });
+
+  const monthlySales = Array.from({ length: 12 }, (_, index) => ({
+    month: index + 1,
+    sales: 0
+  }));
+  filteredRows.forEach((row) => {
+    if (row.saleMonth !== null) {
+      monthlySales[row.saleMonth - 1].sales += 1;
+    }
+  });
+
+  return {
+    rows: filteredRows,
+    sales: filteredRows.length,
+    medianSalePrice: median(filteredRows.map((row) => row.salePrice)),
+    medianDaysOnMarket: median(filteredRows
+      .map((row) => row.daysOnMarket)
+      .filter(Number.isFinite)),
+    medianDistance: median(filteredRows
+      .map((row) => row.milesToCampus)
+      .filter(Number.isFinite)),
+    medianPricePerSquareFoot: median(pricePerSquareFoot),
+    medianPriceByCity: [...groupedCityPrices.entries()]
+      .map(([cityLabel, prices]) => ({
+        cityLabel,
+        medianSalePrice: median(prices),
+        sales: prices.length
+      }))
+      .sort((a, b) => b.medianSalePrice - a.medianSalePrice ||
+        a.cityLabel.localeCompare(b.cityLabel)),
+    salePriceDistribution: createHistogram(
+      filteredRows.map((row) => row.salePrice), 12
+    ),
+    monthlySales
+  };
 }
 
 function summarizeCityPrices(rows) {

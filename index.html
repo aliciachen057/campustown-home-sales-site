@@ -354,6 +354,337 @@
       border-color: #a33b3b;
     }
 
+    .explore-dashboard {
+      margin-top: 3.5rem;
+      border-color: #bddbd5;
+      background: linear-gradient(160deg, #f8fcfb, #fff 34%);
+    }
+
+    .explore-intro {
+      max-width: 48rem;
+      margin: 0.75rem 0 1.5rem;
+      color: #536078;
+      line-height: 1.6;
+    }
+
+    .explore-toolbar,
+    .explore-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .explore-result-count {
+      margin: 0;
+      color: #246b65;
+      font-weight: 850;
+    }
+
+    .explore-actions {
+      justify-content: flex-start;
+      margin-top: 1rem;
+    }
+
+    .explore-button {
+      min-height: 2.65rem;
+      padding: 0.6rem 1rem;
+      border: 1px solid #287d76;
+      border-radius: 0.5rem;
+      background: #287d76;
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .explore-button--secondary {
+      background: #fff;
+      color: #246b65;
+    }
+
+    .explore-button:focus-visible {
+      outline: 3px solid rgb(75 166 154 / 35%);
+      outline-offset: 2px;
+    }
+
+    .explore-button:disabled {
+      border-color: #9aa8b8;
+      background: #e7ebf0;
+      color: #66738a;
+      cursor: not-allowed;
+    }
+
+    .explore-link-status,
+    .explore-validation {
+      min-height: 1.4em;
+      margin: 0;
+      color: #536078;
+      font-size: 0.88rem;
+    }
+
+    .explore-validation {
+      color: #a33b3b;
+      font-weight: 700;
+    }
+
+    .explore-filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+      padding: 1.1rem;
+      border: 1px solid #e1e7ef;
+      border-radius: 0.85rem;
+      background: #f8fafc;
+    }
+
+    .explore-field {
+      display: grid;
+      align-content: start;
+      gap: 0.45rem;
+      min-width: 0;
+      padding: 0.15rem;
+      border-radius: 0.4rem;
+    }
+
+    fieldset.explore-field {
+      min-inline-size: 0;
+      margin: 0;
+      border: 0;
+      padding: 0.15rem;
+    }
+
+    .explore-field.is-active {
+      background: #edf7f4;
+      box-shadow: 0 0 0 0.4rem #edf7f4;
+    }
+
+    .explore-field label,
+    .explore-field legend {
+      color: #33425c;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .explore-field input[type="number"],
+    .explore-field select {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.65rem;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.45rem;
+      background: #fff;
+      color: #172033;
+      font: inherit;
+    }
+
+    .explore-field input:focus-visible,
+    .explore-field select:focus-visible {
+      outline: 3px solid rgb(75 166 154 / 30%);
+      outline-offset: 2px;
+      border-color: #287d76;
+    }
+
+    .explore-field [aria-invalid="true"] {
+      border-color: #a33b3b !important;
+    }
+
+    .explore-range {
+      grid-column: span 2;
+    }
+
+    .explore-range-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+
+    .explore-range-sliders {
+      display: grid;
+      grid-template: 1.8rem / 1fr;
+      align-items: center;
+      margin: 0.1rem 0;
+      padding: 0 0.25rem;
+    }
+
+    .explore-range-track,
+    .explore-range-sliders input[type="range"] {
+      grid-area: 1 / 1;
+      width: 100%;
+      margin: 0;
+    }
+
+    .explore-range-track {
+      height: 0.4rem;
+      border-radius: 1rem;
+      background: linear-gradient(
+        to right,
+        #dfe5ec 0 var(--range-start),
+        #4ba69a var(--range-start) var(--range-end),
+        #dfe5ec var(--range-end) 100%
+      );
+    }
+
+    .explore-range-sliders input[type="range"] {
+      z-index: 1;
+      appearance: none;
+      height: 1.8rem;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: none;
+    }
+
+    .explore-range-sliders input[type="range"]::-webkit-slider-runnable-track {
+      height: 0.4rem;
+      background: transparent;
+    }
+
+    .explore-range-sliders input[type="range"]::-moz-range-track {
+      height: 0.4rem;
+      background: transparent;
+    }
+
+    .explore-range-sliders input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 1rem;
+      height: 1rem;
+      margin-top: -0.3rem;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #246b65;
+      box-shadow: 0 0 0 1px #246b65;
+      pointer-events: auto;
+    }
+
+    .explore-range-sliders input[type="range"]::-moz-range-thumb {
+      width: 0.8rem;
+      height: 0.8rem;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #246b65;
+      box-shadow: 0 0 0 1px #246b65;
+      pointer-events: auto;
+    }
+
+    .explore-range-sliders input[type="range"]:focus-visible {
+      outline: 3px solid rgb(75 166 154 / 35%);
+      outline-offset: 2px;
+    }
+
+    .explore-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+      gap: 0.75rem;
+      margin: 1.3rem 0;
+    }
+
+    .explore-metric {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid #dfe5ef;
+      border-radius: 0.75rem;
+      background: #fff;
+    }
+
+    .explore-metric span {
+      display: block;
+    }
+
+    .explore-metric-label {
+      margin-bottom: 0.4rem;
+      color: #66738a;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .explore-metric-value {
+      color: #152238;
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .explore-metric-detail {
+      margin-top: 0.3rem;
+      color: #66738a;
+      font-size: 0.76rem;
+    }
+
+    .explore-charts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .explore-chart-card {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid #e1e7ef;
+      border-radius: 0.8rem;
+      background: #fff;
+    }
+
+    .explore-chart-card h3 {
+      margin-bottom: 0.3rem;
+    }
+
+    .explore-chart-description {
+      margin: 0 0 0.7rem;
+      color: #66738a;
+      font-size: 0.8rem;
+    }
+
+    .explore-chart svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      font-family: inherit;
+    }
+
+    .explore-chart text {
+      fill: #33425c;
+      font-size: 10px;
+    }
+
+    .explore-chart .axis-label {
+      fill: #66738a;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .explore-chart .grid-line {
+      stroke: #e6ebf2;
+      stroke-width: 1;
+    }
+
+    .explore-chart .bar-positive {
+      fill: #4ba69a;
+    }
+
+    .explore-chart .bar-highlight {
+      fill: #e58b45;
+    }
+
+    .explore-future-layout {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px dashed #cbd5e1;
+      border-radius: 0.75rem;
+      color: #66738a;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .explore-future-layout p {
+      margin: 0;
+    }
+
     .chart-empty {
       margin: 0;
       padding: 1.5rem 1rem;
@@ -523,6 +854,14 @@
 
       .chart-heading {
         display: block;
+      }
+
+      .explore-range {
+        grid-column: 1 / -1;
+      }
+
+      .explore-charts {
+        grid-template-columns: 1fr;
       }
 
       .summary {
@@ -773,6 +1112,155 @@
         <span class="legend-item"><span class="legend-mark legend-mark--winner"></span>Median distance</span>
       </div>
       <div id="q10-chart" role="group" aria-label="Histogram of qualifying property distances from campus"></div>
+    </section>
+
+    <section id="explore" class="dashboard explore-dashboard" aria-labelledby="explore-title" aria-busy="true">
+      <div class="chart-heading">
+        <h2 id="explore-title">Explore the Housing Market</h2>
+      </div>
+      <p class="explore-intro">Explore housing market characteristics by adjusting the filters. The filters below affect only this section; the graded questions above keep their own data and controls.</p>
+      <div id="explore-status" class="status" role="status">Loading Explore data…</div>
+      <div id="explore-content" hidden>
+        <div class="explore-toolbar">
+          <p id="explore-result-count" class="explore-result-count" aria-live="polite"></p>
+          <p id="explore-validation" class="explore-validation" role="status"></p>
+        </div>
+        <div id="explore-filters" class="explore-filters" aria-label="Explore filters">
+          <div class="explore-field" data-filter="campus">
+            <label for="explore-campus">Campus area</label>
+            <select id="explore-campus"><option value="">Any campus area</option></select>
+          </div>
+          <div class="explore-field" data-filter="city">
+            <label for="explore-city">City</label>
+            <select id="explore-city"><option value="">Any city</option></select>
+          </div>
+          <div class="explore-field" data-filter="year">
+            <label for="explore-year">Sale year</label>
+            <select id="explore-year"><option value="">Any year</option></select>
+          </div>
+          <div class="explore-field" data-filter="bedrooms">
+            <label for="explore-bedrooms">Exact number of bedrooms</label>
+            <select id="explore-bedrooms"><option value="">Any bedroom count</option></select>
+          </div>
+          <div class="explore-field" data-filter="minimumPrice">
+            <label for="explore-minimum-price">Minimum sale price (USD)</label>
+            <input id="explore-minimum-price" type="number" min="10000" max="5000000" step="1" inputmode="decimal">
+          </div>
+          <div class="explore-field" data-filter="maximumPrice">
+            <label for="explore-maximum-price">Maximum sale price (USD)</label>
+            <input id="explore-maximum-price" type="number" min="10000" max="5000000" step="1" inputmode="decimal">
+          </div>
+          <fieldset class="explore-field explore-range" data-filter="distance">
+            <legend>Distance from campus (miles)</legend>
+            <div class="explore-range-sliders" id="explore-distance-sliders">
+              <div class="explore-range-track" aria-hidden="true"></div>
+              <input id="explore-distance-min-slider" type="range" aria-label="Minimum distance slider">
+              <input id="explore-distance-max-slider" type="range" aria-label="Maximum distance slider">
+            </div>
+            <div class="explore-range-pair">
+              <div class="explore-field">
+                <label for="explore-distance-minimum">Minimum miles</label>
+                <input id="explore-distance-minimum" type="number" step="any" inputmode="decimal">
+              </div>
+              <div class="explore-field">
+                <label for="explore-distance-maximum">Maximum miles</label>
+                <input id="explore-distance-maximum" type="number" step="any" inputmode="decimal">
+              </div>
+            </div>
+          </fieldset>
+          <fieldset class="explore-field explore-range" data-filter="livingArea">
+            <legend>Living area (square feet)</legend>
+            <div class="explore-range-sliders" id="explore-living-area-sliders">
+              <div class="explore-range-track" aria-hidden="true"></div>
+              <input id="explore-living-area-min-slider" type="range" aria-label="Minimum living area slider">
+              <input id="explore-living-area-max-slider" type="range" aria-label="Maximum living area slider">
+            </div>
+            <div class="explore-range-pair">
+              <div class="explore-field">
+                <label for="explore-living-area-minimum">Minimum square feet</label>
+                <input id="explore-living-area-minimum" type="number" step="1" inputmode="numeric">
+              </div>
+              <div class="explore-field">
+                <label for="explore-living-area-maximum">Maximum square feet</label>
+                <input id="explore-living-area-maximum" type="number" step="1" inputmode="numeric">
+              </div>
+            </div>
+          </fieldset>
+          <div class="explore-field" data-filter="garage">
+            <label for="explore-garage">Garage</label>
+            <select id="explore-garage">
+              <option value="any">Any</option><option value="yes">Yes</option>
+              <option value="no">No</option><option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="explore-field" data-filter="basement">
+            <label for="explore-basement">Basement</label>
+            <select id="explore-basement">
+              <option value="any">Any</option><option value="yes">Yes</option>
+              <option value="no">No</option><option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="explore-field" data-filter="fireplace">
+            <label for="explore-fireplace">Fireplace</label>
+            <select id="explore-fireplace">
+              <option value="any">Any</option><option value="yes">Yes</option>
+              <option value="no">No</option><option value="unknown">Unknown</option>
+            </select>
+          </div>
+        </div>
+        <div class="explore-actions">
+          <button id="explore-reset" class="explore-button explore-button--secondary" type="button">Reset filters</button>
+          <button id="explore-copy-link" class="explore-button" type="button">Copy link to this view</button>
+          <p id="explore-link-status" class="explore-link-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="explore-metrics" aria-label="Summary metrics" aria-live="polite">
+          <article class="explore-metric">
+            <span class="explore-metric-label">Matching sales</span>
+            <span id="explore-sales" class="explore-metric-value">—</span>
+            <span class="explore-metric-detail">Homes meeting every active filter</span>
+          </article>
+          <article class="explore-metric">
+            <span class="explore-metric-label">Median sale price</span>
+            <span id="explore-median-price" class="explore-metric-value">—</span>
+            <span class="explore-metric-detail">USD, inclusive valid-price scope</span>
+          </article>
+          <article class="explore-metric">
+            <span class="explore-metric-label">Median days on market</span>
+            <span id="explore-median-days" class="explore-metric-value">—</span>
+            <span class="explore-metric-detail">Listing to contract</span>
+          </article>
+          <article class="explore-metric">
+            <span class="explore-metric-label">Median campus distance</span>
+            <span id="explore-median-distance" class="explore-metric-value">—</span>
+            <span class="explore-metric-detail">Straight-line miles</span>
+          </article>
+          <article class="explore-metric">
+            <span class="explore-metric-label">Median price per square foot</span>
+            <span id="explore-median-ppsf" class="explore-metric-value">—</span>
+            <span class="explore-metric-detail">USD per finished square foot</span>
+          </article>
+        </div>
+        <div class="explore-charts">
+          <article class="explore-chart-card">
+            <h3>Median sale price by city</h3>
+            <p class="explore-chart-description">USD per sale · city and state</p>
+            <div id="explore-city-chart" class="explore-chart" role="group" aria-label="Median sale price by city"></div>
+          </article>
+          <article class="explore-chart-card">
+            <h3>Distribution of sale prices</h3>
+            <p class="explore-chart-description">Number of sales by price range (USD)</p>
+            <div id="explore-price-chart" class="explore-chart" role="group" aria-label="Distribution of sale prices"></div>
+          </article>
+          <article class="explore-chart-card">
+            <h3>Monthly home sales activity</h3>
+            <p class="explore-chart-description">Sales by closing month · based on sale date</p>
+            <div id="explore-month-chart" class="explore-chart" role="group" aria-label="Monthly home sales activity"></div>
+          </article>
+        </div>
+        <div class="explore-future-layout">
+          <p>Additional exploration space is reserved for a map, side-by-side comparison, and sortable results table in a future round.</p>
+        </div>
+      </div>
     </section>
 
     <footer>
